@@ -1,9 +1,9 @@
 /* Evently seed data.
-   verify: "verified" = details read from a public listing or article on 26 Nov 2026
+   verify: "verified" = details read from a public listing or article (26 Nov 2026, updated weekly)
            "partial"  = some details (time, venue, price) missing or from a short teaser
            "demo"     = invented sample content for testing; not a real event
    Times are local Africa/Kampala (UTC+3). Admins can edit, remove or replace any of this from the Admin page. */
-window.EVENTLY_CHECKED = "2026-11-26";
+window.EVENTLY_CHECKED = "2026-11-30";
 
 window.EVENTLY_CATEGORIES = [
   {id:"concerts", name:"Concerts", blurb:"Live shows, headliners and album nights"},
@@ -53,6 +53,11 @@ window.EVENTLY_VENUES = {
   "Mestil Hotel & Residences":{area:"Nsambya",lat:0.3008,lng:32.5905},
   "Le Château Brasserie Belge":{area:"Kabalagala",lat:0.2955,lng:32.5965},
   "Xenson Art Space":{area:"Kampala",lat:null,lng:null},
+  "The Alchemist Kitchen and Bar, Bugolobi":{area:"Bugolobi",lat:0.3205,lng:32.6255},
+  "Amadeus Gardens, Kyanja":{area:"Kyanja",lat:0.3920,lng:32.5980},
+  "Code Base, Najjera":{area:"Najjera",lat:0.3780,lng:32.6250},
+  "Lacasa Gardens, Mukono":{area:"Mukono",lat:0.3533,lng:32.7553},
+  "Bat Valley Theatre":{area:"Kampala Central",lat:0.3165,lng:32.5765},
   "Theatre la Bonita":{area:"Kampala CBD",lat:0.3128,lng:32.5772},
   "Supremacy Lounge, Nakulabye":{area:"Nakulabye",lat:0.3262,lng:32.5622},
   "Vegas Chillout, Kawempe":{area:"Kawempe",lat:0.3800,lng:32.5600},
@@ -190,8 +195,8 @@ window.EVENTLY_VENUES = {
     start:"2026-11-27T21:00",venue:"Marlin Bistro",city:"Kampala",price:{from:50000},organizer:"Not stated on listing",
     desc:"An RnB night at Marlin Bistro.",sources:[{name:EV,url:"https://evento.ug/event/77945680/hot-buttered-soul-rnb/"}],verify:"verified",base:200});
   add({slug:"afrolatin-fridays-noors",title:"AfroLatin Fridays",cat:"nightlife",tags:["dance","salsa","bachata","kizomba"],
-    start:"2026-11-27T18:00",venue:"Noor's Restaurant, Kingdom Kampala",city:"Kampala",price:{note:"Price not stated."},organizer:"Not stated",
-    desc:"A Friday social dance night with bachata, kizomba, konpa and salsa. Gates open at 6 PM.",sources:[{name:AI,url:"https://allevents.in/kampala/afrolatinfridays/200031069655842"}],verify:"verified",base:140});
+    start:"2026-12-04T18:00",venue:"Noor's Restaurant, Kingdom Kampala",city:"Kampala",price:{from:10000,note:"Entry 10k, including a soft drink."},organizer:"Step With Monica",
+    desc:"A Friday social dance night with bachata, kizomba, konpa and salsa. Gates open at 6 PM, with beginner and improver classes from 6:30 to 8:30 PM led by Mona and Samuel Ibanda, then social dancing. It runs every Friday until 25 December.",sources:[{name:AI,url:"https://allevents.in/kampala/afrolatinfridays/200031069655842"}],verify:"verified",base:140});
   add({slug:"madoxx-sematimba-night-with-the-legend",title:"Madoxx Sematimba: A Night With The Legend",cat:"nightlife",tags:["music","legend","bar night"],artists:["Madoxx Sematimba"],
     start:"2026-11-28T18:00",venue:"Pearl Liquors Hub & Lounge",city:"Kampala",price:{free:true},organizer:"Not stated on listing",
     desc:"Madoxx Sematimba live at Pearl Liquors Hub & Lounge.",sources:[{name:EV,url:"https://evento.ug/event/99977620/madoxx-sematimba-night-legend/"}],verify:"verified",base:240});
@@ -222,7 +227,35 @@ window.EVENTLY_VENUES = {
   add({slug:"old-school-rnb-and-friends",title:"Old School RnB & Friends",cat:"concerts",tags:["rnb","throwback"],
     start:"2026-12-20T12:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{free:true},organizer:"Not stated on listing",
     desc:"An afternoon of old school RnB at Mestil Hotel.",sources:[{name:EV,url:"https://evento.ug/event/56083065/old-school-rnb-friends/"}],verify:"verified",base:200});
-  add({slug:"jaguza-hiphop-xenson",title:"Jaguza Hip Hop",cat:"concerts",tags:["hip-hop","music"],
+  /* ---------- Added 30 Nov 2026 (weekly scan) ---------- */
+  add({slug:"strictly-soul-kampala-finale-2026",added:"2026-11-30",tickets:{"url":"https://strictlysoulkampala.hustlesasa.shop/products/6ae90bbbf8f0e61929cf0be3","site":"hustlesasa.shop"},title:"Strictly Soul Kampala: The Finale",cat:"nightlife",tags:["rnb","soul","music"],
+    start:"2026-12-03T15:00",end:"2026-12-04T03:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{from:80000,note:"Tickets UGX 80,000. Table bookings on 078 116 5741."},organizer:"Strictly Soul Kampala",
+    desc:"Strictly Soul Kampala closes its year with an R&B night of classics and newer favourites at Mestil Hotel, from 3 PM till late.",sources:[{name:AE,url:"https://www.allevents.ug/events/strictly-soul-kampala-finale-returns-this-december"}],verify:"verified",base:260});
+  add({slug:"old-school-soiree-vol-38",added:"2026-11-30",title:"Old School Soirée, Volume 38",cat:"nightlife",tags:["old school","party","music"],
+    start:"2026-12-05T13:00",end:"2026-12-06T00:00",venue:"The Alchemist Kitchen and Bar, Bugolobi",city:"Kampala",price:{note:"Price not stated. Reservations on 0777 194 006."},organizer:"Camelot Concepts and Ssese Nation",
+    desc:"The 38th Old School Soirée, an afternoon-into-night vintage-style party with food, drinks and music at The Alchemist, 31A Bandali Rise. One part of the listing also mentions 7 December, so confirm the date before you go.",sources:[{name:AE,url:"https://www.allevents.ug/events/old-school-soire-volume-38"}],verify:"partial",base:200});
+  add({slug:"roast-and-rhyme-10",added:"2026-11-30",tickets:{"url":"https://egotickets.com/events/10-years-of-roast-and-rhyme","site":"egotickets.com","note":"Also on the FlexiPay app or by dialling *291#."},title:"Roast and Rhyme @ 10",cat:"festivals",tags:["music","nyama","picnic","swangz"],
+    start:"2026-12-06T11:00",end:"2026-12-07T00:00",venue:"Lugogo Hockey Grounds",city:"Kampala",price:{from:70000,note:"Early bird UGX 70,000, standard 100,000, VVIP 200,000."},organizer:"Swangz Avenue",
+    desc:"Swangz Avenue's Roast and Rhyme turns 10 with an open-air day of live music, grilled meat and picnic-style fun at Lugogo Hockey Grounds. Gates open at 11 AM.",sources:[{name:AE,url:"https://www.allevents.ug/events/roast-and-rhyme-10"}],verify:"verified",base:520});
+  add({slug:"gwokya-bbiri-stage-play",added:"2026-11-30",title:"Gwokya Bbiri: Stage Play",cat:"culture",tags:["theatre","play"],
+    start:"2026-12-11T18:00",venue:"Bat Valley Theatre",city:"Kampala",price:{from:20000,note:"Listed as 20k, 40k and 500k."},organizer:"Theatre Focus Uganda",
+    desc:"Theatre Focus Uganda stages Gwokya Bbiri at Bat Valley Theatre, from 6 PM.",sources:[{name:AI,url:"https://allevents.in/kampala/gwooky-bbiri-stage-play/200031167826854"}],verify:"partial",base:150});
+  add({slug:"millennials-picnic-2026",added:"2026-11-30",tickets:{"url":"https://www.allaccess.ug/events/the-millennials-picnic-1212","site":"allaccess.ug"},title:"The Millennials Picnic",cat:"festivals",tags:["picnic","old school","dj","white and denim"],
+    start:"2026-12-12T12:00",end:"2026-12-12T23:00",venue:"Amadeus Gardens, Kyanja",city:"Kampala",price:{from:60000},organizer:"All Events Kampala",
+    desc:"The second Millennials Picnic, a White & Denim afternoon with old-school DJ sets, a live performance, games, food and drinks at Amadeus Gardens on Ring Road, Kyanja.",sources:[{name:AE,url:"https://www.allevents.ug/events/the-millennials-picnic"}],verify:"verified",base:300});
+  add({slug:"luseke-nyam-nyam-juliana-code-base",added:"2026-11-30",title:"Luseke Nyam Nyam with Juliana",cat:"nightlife",tags:["music","party","heineken"],artists:["Juliana"],
+    start:"2026-12-12T18:00",venue:"Code Base, Najjera",city:"Kampala",price:{note:"Tables from UGX 2,000,000. Reservations on +256 758 881 542."},organizer:"Heineken",
+    desc:"Heineken's Luseke Nyam Nyam party comes to Code Base, Najjera, with Juliana performing, from 6 PM till late.",sources:[{name:AE,url:"https://www.allevents.ug/events/luseke-nyam-nyam-with-juliana-hits-code-base-on-12-december"}],verify:"verified",base:240});
+  add({slug:"kadanke-dance-fest-4",added:"2026-11-30",title:"Kadanke Dance Fest: 4th Edition",cat:"festivals",tags:["music","dance","mukono"],
+    start:"2026-12-12T10:00",venue:"Lacasa Gardens, Mukono",city:"Mukono",price:{note:"Price not stated."},organizer:"Wiz Kenzo Promotions",
+    desc:"The fourth Kadanke Dance Fest brings local artists to Lacasa Gardens in Mukono from 10 AM.",sources:[{name:AI,url:"https://allevents.in/kampala/kadankedancefest-4edition/200030983578916"}],verify:"partial",base:130});
+  add({slug:"flava-meats-vibez-2026",added:"2026-11-30",tickets:{"url":"https://www.quicket.co.ug/events/400286-flava-meats-vibes/","site":"quicket.co.ug"},title:"Flava. Meats. Vibez",cat:"food",tags:["nyama","grill","food festival"],
+    start:"2026-12-13T11:00",end:"2026-12-13T20:00",venue:"Lugogo Legenda Rugby Club",city:"Kampala",price:{from:170000,note:"Single ticket UGX 260,000. Group rates from 170,000 per person. Children 10 and under free."},organizer:"Not stated on listing",
+    desc:"A full-day, all-you-can-eat grilling festival with pitmasters and chefs from Uganda, Kenya, Tanzania and Rwanda at the Legends rugby grounds.",sources:[{name:AE,url:"https://www.allevents.ug/events/flava-meats-vibez"}],verify:"verified",base:220});
+  add({slug:"giving-season-market-wend-africa",added:"2026-11-30",title:"The Giving Season Market",cat:"culture",tags:["market","crafts","christmas shopping"],
+    start:"2026-12-13T11:00",end:"2026-12-13T18:00",venue:"Sheraton Kampala Hotel",city:"Kampala",price:{free:true,note:"Free entry."},organizer:"Wend Africa",
+    desc:"A White Christmas market at the Sheraton with Ugandan artisan and sustainable vendors, live Christmas music, a carol competition, creative workshops and kids' activities. Wend Africa, a nonprofit supporting women through work and education, sells its handcrafted products. You can also bring donations for Miamore Foundation, Ewaca Kids and Mulago Hill Health Foundation.",sources:[{name:AI,url:"https://allevents.in/kampala/the-giving-season-market/200031043363541"}],verify:"verified",base:110});
+  add({slug:"jaguza-hiphop-xenson",tickets:{"url":"https://karitickets.com/","site":"karitickets.com","note":"Search for Jaguza Hip Hop on the site."},title:"Jaguza Hip Hop",cat:"concerts",tags:["hip-hop","music"],
     start:"2026-12-12T18:00",timeTBC:true,venue:"Xenson Art Space",city:"Kampala",price:{from:30000,note:"Listed as \"only 30k\" via Karitickets."},organizer:"Not stated",
     desc:"A hip-hop night at Xenson Art Space.",sources:[{name:AI,url:"https://allevents.in/kampala/parties"}],verify:"partial",base:170});
 
@@ -365,4 +398,4 @@ window.EVENTLY_VENUES = {
 })();
 
 // Real event posters (organizer artwork collected from public listings, 2026-11-26). Admin/organizer uploads override these.
-window.EVENTLY_POSTERS = new Set(["30-years-le-chateau-brunch", "4th-floor-intimate-experience", "afro-netion-wave-edition", "afrolatin-fridays-noors", "annual-tourism-gala-2026", "ballers-party-guvnor", "bandali-day-one-street-one-night", "batwa-run-2026", "bien-alusa-continua-album-watch-party", "blankets-and-wine-kampala-december-2026", "blu3-up-close-christmas-together", "boozy-brunch-thrones", "braka-land-east-africa-2026", "champion-bwoy-tour-bweyale", "christmas-eve-dinner-sheraton", "comedy-night-dr-hilary-okello", "diaspora-family-fun-day-2026", "el-nivel-rock-night", "fancy-at-7-nyama-edition", "frencha-nezza-the-journey-concert", "friends-of-mardrat-and-chiko-2026", "future-imaginations-festival", "grand-christmas-lunch-kabira", "great-maro-concert", "hot-buttered-soul-rnb", "jack-daniels-off-the-record-karole-kasita", "karakta-africa-2026-rebirth", "kidwyne-made-in-vegas", "king-saha-live-tales-lounge", "konshens-live-in-kampala-2026", "le-botti-ladies-night", "love-fest-2nd-edition", "mariam-ndagire-live-in-concert-2026", "melanin-soul-rnb-blackroots", "mezo-big-brunch-tropical", "new-years-eve-gala-mestil", "nina-roz-live-in-concert", "old-school-rnb-and-friends", "old-school-rnb-brunch-mezo-noir", "onomo-arts-experience-vol-6", "organised-chaos-november-2026", "pare-pare-rave-2026-uncle-waffles", "rachel-magoola-60-still-shining", "rhythm-and-soul-thursdays-spice-diana", "rolex-festival-2026", "rugby-uganda-cup-finals-2026", "slick-stuart-roja-live-mbarara", "supa-star-hours-thrones", "timeless-xperience-7th-edition", "tugende-mu-kikadde-2026", "unlimited-jose-chameleone-live-2026", "villa-good-vibes-friday", "wine-tasting-journey-through-the-vines-4", "woodshed-thanksgiving-dinner", "world-aids-day-concert-lugogo-2026"]);
+window.EVENTLY_POSTERS = new Set(["30-years-le-chateau-brunch", "4th-floor-intimate-experience", "afro-netion-wave-edition", "afrolatin-fridays-noors", "annual-tourism-gala-2026", "ballers-party-guvnor", "bandali-day-one-street-one-night", "batwa-run-2026", "bien-alusa-continua-album-watch-party", "blankets-and-wine-kampala-december-2026", "blu3-up-close-christmas-together", "boozy-brunch-thrones", "braka-land-east-africa-2026", "champion-bwoy-tour-bweyale", "christmas-eve-dinner-sheraton", "comedy-night-dr-hilary-okello", "diaspora-family-fun-day-2026", "el-nivel-rock-night", "fancy-at-7-nyama-edition", "flava-meats-vibez-2026", "frencha-nezza-the-journey-concert", "friends-of-mardrat-and-chiko-2026", "future-imaginations-festival", "giving-season-market-wend-africa", "grand-christmas-lunch-kabira", "great-maro-concert", "gwokya-bbiri-stage-play", "hot-buttered-soul-rnb", "jack-daniels-off-the-record-karole-kasita", "karakta-africa-2026-rebirth", "kidwyne-made-in-vegas", "king-saha-live-tales-lounge", "konshens-live-in-kampala-2026", "le-botti-ladies-night", "love-fest-2nd-edition", "luseke-nyam-nyam-juliana-code-base", "mariam-ndagire-live-in-concert-2026", "melanin-soul-rnb-blackroots", "mezo-big-brunch-tropical", "millennials-picnic-2026", "new-years-eve-gala-mestil", "nina-roz-live-in-concert", "old-school-rnb-and-friends", "old-school-rnb-brunch-mezo-noir", "onomo-arts-experience-vol-6", "organised-chaos-november-2026", "pare-pare-rave-2026-uncle-waffles", "rachel-magoola-60-still-shining", "rhythm-and-soul-thursdays-spice-diana", "roast-and-rhyme-10", "rolex-festival-2026", "rugby-uganda-cup-finals-2026", "slick-stuart-roja-live-mbarara", "supa-star-hours-thrones", "timeless-xperience-7th-edition", "tugende-mu-kikadde-2026", "unlimited-jose-chameleone-live-2026", "villa-good-vibes-friday", "wine-tasting-journey-through-the-vines-4", "woodshed-thanksgiving-dinner", "world-aids-day-concert-lugogo-2026"]);
