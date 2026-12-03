@@ -1,0 +1,5 @@
+# Evently is a plain static site (HTML, CSS and vanilla JS) with no build step.
+# Netlify publishes the Evently/ folder as-is.
+[build]
+  command = ""
+  publish = "Evently"
