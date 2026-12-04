@@ -28,7 +28,7 @@ for (const e of real) {
     slug: q(e.slug), title: q(e.title), cat: q(e.cat), tags: arr(e.tags), artists: arr(e.artists),
     start_at: ts(e.start), end_at: ts(e.end), time_tbc: !!e.timeTBC, recurring: q(e.recurring ? JSON.stringify(e.recurring) : null),
     venue: q(e.venue), city: q(e.city || "Kampala"), price: j(e.price || {}), organizer: q(e.organizer || ""),
-    description: q(e.desc || ""), sources: j(e.sources || []), tickets: j(e.tickets), tickets_note: q(e.ticketsNote),
+    description: q(e.desc || ""), sources: j(e.sources || []), tickets: j(e.tickets), tickets_note: q(e.ticketsNote), booking: q(e.booking), website: q(e.website),
     poster_path: q(posters.has(e.slug) ? e.slug + ".webp" : null), verify: q(e.verify || "partial"),
     status: q(e.status || "scheduled"), status_note: q(e.statusNote), community: !!e.community, featured: !!e.featured,
     base_score: e.base || 0, review: "'approved'", added: q(e.added || "2026-11-26")

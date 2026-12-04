@@ -77,6 +77,7 @@ window.EVENTLY_VENUES = {
   "Front Page Hotel, Namasuba":{area:"Namasuba",lat:null,lng:null},
   "Uganda National Theatre":{area:"Kampala Central",lat:null,lng:null},
   "MAD Club, Kira Road":{area:"Kira Road",lat:null,lng:null},
+  "Millennium Grounds, Lugogo":{area:"Lugogo",lat:null,lng:null},
   "Evently Demo Hall, Ntinda":{area:"Ntinda",lat:0.3555,lng:32.6160},
   "Evently Demo Rooftop, Kololo":{area:"Kololo",lat:0.3345,lng:32.5905},
   "Evently Demo Gardens, Muyenga":{area:"Muyenga",lat:0.2960,lng:32.6150}
@@ -98,10 +99,10 @@ window.EVENTLY_VENUES = {
     desc:"A 12-hour picnic-style music and lifestyle festival closing the year, headlined by Nigerian Afro-fusion star BNXN. Expect Afrobeats, Amapiano and local club music from King Saha, Aziz Azion, Kyle Simbwa, Tojo and more, with DJs Etania, Selector Jay, Fem Deejay, DJ Ssese and DJ Dash.",
     sources:[{name:AE,url:"https://www.allevents.ug/nigerian-afro-fusion-star-bnxn-set-to-headline-the-kamala-edition-of-blankets-wine-kampala-2026"},{name:"blanketsandwine.com",url:"https://www.blanketsandwine.com/event/blankets-wine-kampala"}],
     booking:"https://www.blanketsandwine.com/event/blankets-wine-kampala",verify:"verified",featured:true,base:1210});
-  add({slug:"pare-pare-rave-2026-uncle-waffles",tickets:{"url": "https://book.tkt.ug/pare-pare-rave", "site": "tkt.ug"},title:"Pare Pare Rave 2026 ft. Uncle Waffles",cat:"nightlife",tags:["amapiano","rave","party","dj"],artists:["Uncle Waffles"],
-    start:"2026-12-18T20:00",timeTBC:true,venue:"Venue to be announced, Kampala",city:"Kampala",price:{note:"Price not stated on the official site."},organizer:"Pare Pare Rave",
-    desc:"South African Amapiano star Uncle Waffles headlines Pare Pare Rave in Kampala. Amapiano all night. The official site does not yet name the venue or start time.",
-    sources:[{name:"rave.ug",url:"https://rave.ug/"}],booking:"https://book.tkt.ug/pare-pare-rave",verify:"partial",featured:true,base:1080});
+  add({slug:"pare-pare-rave-2026-uncle-waffles",tickets:{"url": "https://book.tkt.ug/pare-pare-rave", "site": "tkt.ug"},title:"Coca-Cola Pare Pare Rave ft. Uncle Waffles",cat:"nightlife",tags:["amapiano","rave","party","dj","18+"],artists:["Uncle Waffles"],
+    start:"2026-12-18T14:00",venue:"Millennium Grounds, Lugogo",city:"Kampala",price:{from:70000,note:"Coca-Cola General Happiness UGX 70,000 (offer ends 10 Dec). VIP UGX 200,000; Couple VIP UGX 300,000 for 2; squad of 4 UGX 500,000; tables from UGX 3,000,000. Fees added at checkout. 18+ only."},organizer:"Pare Pare Rave",
+    desc:"Uncle Waffles, the Swazi-born amapiano DJ, headlines the first Coca-Cola Pare Pare Rave at Millennium Grounds, Lugogo. Doors open at 2 PM. General Happiness tickets enter at the UMA Showgrounds gate, VIP at the Lugogo Mall gate. Over 18s only. Inquiries on 0779 535 225 or 0708 535 225.",
+    sources:[{name:"tkt.ug (official tickets)",url:"https://book.tkt.ug/pare-pare-rave"},{name:"rave.ug",url:"https://rave.ug/"}],booking:"https://book.tkt.ug/pare-pare-rave",verify:"verified",featured:true,base:1080});
   add({slug:"unlimited-jose-chameleone-live-2026",title:"Unlimited Reloaded: Tribute to Dr Jose Chameleone",cat:"concerts",tags:["music","legend","afropop","tribute"],artists:["Jose Chameleone"],
     start:"2026-12-04T17:00",venue:"Cricket Oval Lugogo",city:"Kampala",price:{free:true,note:"The family's committee turned the concert into a free public tribute. Check with the organizers about tickets already bought."},organizer:"Chameleone burial organising committee",
     desc:"Jose Chameleone died before his Unlimited Reloaded: The Final Chapter concert, planned to mark 25 years in music. The show now goes ahead at the Cricket Oval as a tribute. Public viewing of his body is at 5 PM and the tribute concert follows from 6 PM, with fellow musicians performing the programme he had prepared. The day starts with a requiem Mass at Rubaga Cathedral at 2 PM. Burial is on 8 December in Ssingo-Mityana.",
@@ -442,6 +443,7 @@ window.EVENTLY_VENUES = {
     {id:"d2",slug:"4-pitchers-midweek-madness",kind:"Free event",title:"Free entry every Tuesday",desc:"Comedy and music with free entry at Dstrkt 24, Kira Road, from 7 PM.",until:"2027-03-31T23:59",verify:"partial",source:"https://www.matookerepublic.com/entertainment/events/20260530/kampala-gets-a-new-weekly-comedy-and-entertainment-hotspot/",untilNote:"Ongoing weekly series. Evently will review it at the end of March 2027."},
     {id:"d3",slug:"jaguza-hiphop-xenson",kind:"Discounted offer",title:"Entry at 30k",desc:"Listed as \"only 30k\" through Karitickets.",until:"2026-12-12T18:00",verify:"partial",source:"https://allevents.in/kampala/parties"},
     {id:"d4",slug:"guinness-matchday-supremacy-lounge",kind:"Last-minute deal",title:"Guinness bottle and bucket offers",desc:"Offers on Guinness bottles and buckets during the Super Sunday screenings.",until:"2026-11-22T22:00",verify:"verified",source:"https://www.matookerepublic.com/events-2/20261120/guinness-matchday-set-to-bring-premier-league-super-sunday-experience-to-supremacy-lounge-nakulabye-this-weekend/"},
+    {id:"d7",slug:"pare-pare-rave-2026-uncle-waffles",kind:"Discounted offer",title:"Coca-Cola General Happiness tickets at UGX 70,000",desc:"Coca-Cola's General Happiness ticket gets you into Pare Pare Rave with Uncle Waffles for UGX 70,000 (fees added at checkout). Entry at the UMA Showgrounds gate. 18+ only. Pay on tkt.ug.",until:"2026-12-10T23:59",verify:"verified",source:"https://book.tkt.ug/pare-pare-rave",untilNote:"The poster says the offer expires 10 December. Evently shows it until the end of that day."},
     {id:"d5",slug:"demo-founders-breakfast",kind:"Giveaway",title:"Win a seat at the Founders Breakfast",desc:"Demo content. Shows how a giveaway appears. No real prize.",untilRel:4,verify:"demo"},
     {id:"d6",slug:"demo-kids-saturday-art-club",kind:"Last-minute deal",title:"Bring a friend, both kids free",desc:"Demo content. Shows how a last-minute promotion appears.",untilRel:2,verify:"demo"}
   ];
