@@ -352,11 +352,11 @@ window.EVENTLY_VENUES = {
 
   /* ---------- Added 4 Dec 2026 ---------- */
   add({slug:"mad-club-opening-focalistic",added:"2026-12-04",title:"The MAD Opening: Focalistic",cat:"nightlife",tags:["amapiano","club","opening night","south africa"],artists:["Focalistic"],
-    start:"2026-12-11T23:00",venue:"MAD Club, Kira Road",city:"Kampala",price:{note:"Price not stated. Table reservations on +256 732 999 999."},organizer:"MAD Club and District Management",
+    start:"2026-12-11T23:00",venue:"MAD Club, Kira Road",city:"Kampala",price:{free:true,note:"Free entry. Table reservations on +256 732 999 999."},organizer:"MAD Club and District Management",
     desc:"South African amapiano star Focalistic, President ya Straata, performs at the opening of MAD Club on Kira Road, next to DSTRKT24, from 11 PM. It's the first of three back-to-back opening nights, 11 to 13 December.",
     sources:[{name:"MAD Club (Instagram)",url:"https://www.instagram.com/madclub_kla/"}],verify:"verified",featured:true,base:720});
   add({slug:"mad-club-opening-joshua-baraka-etania",added:"2026-12-04",title:"The MAD Opening: Joshua Baraka & Etania",cat:"nightlife",tags:["afropop","club","opening night"],artists:["Joshua Baraka","Etania"],
-    start:"2026-12-13T23:00",venue:"MAD Club, Kira Road",city:"Kampala",price:{note:"Price not stated. Table reservations on +256 732 999 999."},organizer:"MAD Club and District Management",
+    start:"2026-12-13T23:00",venue:"MAD Club, Kira Road",city:"Kampala",price:{free:true,note:"Free entry. Table reservations on +256 732 999 999."},organizer:"MAD Club and District Management",
     desc:"Joshua Baraka and Etania close MAD Club's three opening nights on Kira Road, next to DSTRKT24, from 11 PM.",
     sources:[{name:"MAD Club (Instagram)",url:"https://www.instagram.com/madclub_kla/"}],verify:"verified",featured:true,base:700});
 
