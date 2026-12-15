@@ -296,7 +296,7 @@ async function renderPoster(ev,L,layout,theme){
   if(lic) x.drawImage(lic, tx, by-ih+8, ih, ih);
   if(lwd){ const wh=ih*.62; x.drawImage(lwd, tx+ih+12, by-ih+8+(ih-wh)/2, wh*lwd.width/lwd.height, wh); }
   else { x.fillStyle=ink; x.font=`800 ${wide?32:40}px "Bricolage Grotesque", sans-serif`; x.fillText("evently", tx+ih+12, by); }
-  x.font=`500 ${wide?18:22}px Inter, sans-serif`; x.fillStyle=sub; x.fillText(`evently.ug/events/${ev.slug}`.slice(0,wide?44:52), tx, by+(wide?30:36)>H-8?by-48:by+34);
+  x.font=`500 ${wide?18:22}px Inter, sans-serif`; x.fillStyle=sub; x.fillText(`eventlyug.com/events/${ev.slug}`.slice(0,wide?44:52), tx, by+(wide?30:36)>H-8?by-48:by+34);
   return c;
 }
 function wrapCanvas(x, text, maxW, fs, maxLines){ const words=text.split(/\s+/); const lines=[]; let cur=""; words.forEach(w=>{ const t=(cur?cur+" ":"")+w; if(x.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur) lines.push(cur); if(lines.length>maxLines){ const l=lines.slice(0,maxLines); l[maxLines-1]=l[maxLines-1].replace(/\s*\S*$/,"")+"…"; return l; } return lines; }

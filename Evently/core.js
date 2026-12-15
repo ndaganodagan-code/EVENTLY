@@ -6,7 +6,7 @@ const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const hostOf = u => { try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } };
 const safeUrl = u => (typeof u === "string" && /^https:\/\//i.test(u)) ? u : "";
-const SITE = "https://evently.ug";
+const SITE = "https://eventlyug.com";
 const TZ = "Africa/Kampala";
 const HOUR = 3600e3, DAY = 86400e3;
 
