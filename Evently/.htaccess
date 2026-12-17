@@ -1,0 +1,37 @@
+# Evently on cPanel (Apache). Upload this file with the rest of the Evently/ folder into public_html.
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Always use https://eventlyug.com (no www, no plain http)
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://eventlyug.com%{REQUEST_URI} [L,R=301]
+
+  # The site router is hash based, so shared links like /events/<slug> go to /#event-<slug>
+  RewriteRule ^events/([^/]+)/gallery/?$ /#gallery-$1 [NE,L,R=302]
+  RewriteRule ^events/([^/]+)/?$ /#event-$1 [NE,L,R=302]
+</IfModule>
+
+# Keep helper scripts and notes off the public site
+<FilesMatch "\.(ps1|md|txt)$">
+  Require all denied
+</FilesMatch>
+<Files "robots.txt">
+  Require all granted
+</Files>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|jpg|jpeg|png)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/xml
+</IfModule>

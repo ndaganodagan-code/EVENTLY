@@ -1,0 +1,44 @@
+# Uploads the Evently/ folder to cPanel hosting over FTPS on every push to main.
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   CPANEL_FTP_SERVER    e.g. ftp.eventlyug.com or srv-de-2.nvme-servers.com
+#   CPANEL_FTP_USERNAME  your cPanel username (or a separate FTP account)
+#   CPANEL_FTP_PASSWORD
+# Optional: CPANEL_FTP_DIR, the folder to upload into (default ./public_html/).
+#   Use ./ if the FTP account's home folder is already public_html.
+# Until they are set, the job is skipped.
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cpanel-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_FTP: ${{ secrets.CPANEL_FTP_SERVER != '' }}
+    steps:
+      - name: Skip when FTP secrets are missing
+        if: env.HAS_FTP != 'true'
+        run: echo "CPANEL_FTP_* secrets are not set, so nothing was uploaded."
+      - uses: actions/checkout@v4
+        if: env.HAS_FTP == 'true'
+      - name: Upload Evently/ to cPanel
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.CPANEL_FTP_SERVER }}
+          username: ${{ secrets.CPANEL_FTP_USERNAME }}
+          password: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./Evently/
+          server-dir: ${{ secrets.CPANEL_FTP_DIR || './public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/*.ps1
