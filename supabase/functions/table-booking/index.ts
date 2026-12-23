@@ -7,7 +7,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createNylonPay, parseError, verifyWebhookSignature } from "npm:@nile-squad/nylonpay-ts@2.3.1";
 
-const env = (k: string) => Deno.env.get(k) ?? "";
+const env = (k: string) => (Deno.env.get(k) ?? "").trim(); // a pasted secret can end in a line break
 // Supabase injects its keys as {"default": "..."}.
 const keyFrom = (name: string) => JSON.parse(Deno.env.get(name) || "{}").default ?? "";
 const db = createClient(env("SUPABASE_URL"), keyFrom("SUPABASE_SECRET_KEYS"), { auth: { persistSession: false } });
@@ -20,7 +20,8 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const refuse = (error: string, status = 400) => reply({ error }, status);
 
-const paymentsOn = () => !!(env("NYLONPAY_API_KEY") && env("NYLONPAY_API_SECRET"));
+// A wrongly pasted key counts as off, so nobody holds a table they can't pay for.
+const paymentsOn = () => env("NYLONPAY_API_KEY").startsWith("npk_") && env("NYLONPAY_API_SECRET").startsWith("nps_");
 const nylon = () =>
   createNylonPay({
     apiKey: env("NYLONPAY_API_KEY"),
