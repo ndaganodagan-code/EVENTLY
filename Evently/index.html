@@ -222,6 +222,7 @@ textarea.input{height:auto;min-height:110px;padding:10px 12px;resize:vertical}
 .countdown b{display:block;font:700 1.7rem/1 var(--f-mono);font-variant-numeric:tabular-nums}
 .countdown span{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
 .status-banner{border-radius:14px;padding:14px 16px;font-weight:600;display:flex;gap:10px;align-items:center}
+.status-banner svg{width:20px;height:20px;flex:none}
 .status-banner.live{background:var(--ok-soft);color:var(--ok)}
 .status-banner.done{background:var(--bg2);color:var(--ink2)}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad)}
@@ -306,6 +307,13 @@ textarea.input{height:auto;min-height:110px;padding:10px 12px;resize:vertical}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
 .stat b{font:800 1.8rem/1 var(--f-display);font-variant-numeric:tabular-nums}
 .stat span{font-size:.8rem;color:var(--ink2);font-weight:600}
+.tbl-opt{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tbl-opt .btn{grid-row:span 2}
+.tbl-opt.out{opacity:.6}
+.dep-sum{display:grid;gap:6px;margin:0;font-size:.92rem}
+.dep-sum div{display:flex;justify-content:space-between;gap:12px}
+.dep-sum dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.bk-code{font:800 1.7rem/1.1 var(--f-display);letter-spacing:.04em;user-select:all}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -525,7 +533,7 @@ main section,main aside,.rail{min-width:0}
       <div><h4>Evently</h4><a href="#about">About Evently</a><a href="#contact" data-mailto>Contact us</a><a href="#help">Help</a><a href="#organizers">Submit an event</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a></div>
     </div>
     <div class="foot-theme"><span>Theme</span><span id="footTheme"></span></div>
-    <div class="legal"><span>© <span id="yr"></span> Evently. Event discovery only. Evently does not sell tickets.</span><span>All times are East Africa Time (Africa/Kampala, UTC+3).</span></div>
+    <div class="legal"><span>© <span id="yr"></span> Evently. Evently does not sell event tickets.</span><span>All times are East Africa Time (Africa/Kampala, UTC+3).</span></div>
   </div>
 </footer>
 
@@ -540,5 +548,6 @@ main section,main aside,.rail{min-width:0}
 <script src="cloud.js" charset="utf-8"></script>
 <script src="pages1.js" charset="utf-8"></script>
 <script src="pages2.js" charset="utf-8"></script>
+<script src="tables.js" charset="utf-8"></script>
 <script src="pages3.js" charset="utf-8"></script>
 </html>
