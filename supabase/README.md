@@ -51,5 +51,5 @@ once Nylon Pay reports the payment. Refunds and organizer payouts are sent by ha
 2. Deploy the function with JWT checking off (it checks members itself, and webhooks carry no Supabase token):
    `supabase functions deploy table-booking --no-verify-jwt`
 3. In Supabase, **Edge Functions > Secrets**, add `NYLONPAY_API_KEY`, `NYLONPAY_API_SECRET` and `NYLONPAY_WEBHOOK_SECRET`.
-   Sandbox keys (`npk_test_...`) work too: those bookings are marked Test and no money moves.
+   Sandbox keys work too: those bookings are marked Test and no money moves.
 4. In Nylon Pay, set the webhook address to `https://ejrdseczlavbutmwjvyj.supabase.co/functions/v1/table-booking`.

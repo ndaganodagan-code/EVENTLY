@@ -98,7 +98,7 @@ revoke execute on function public.table_options(text) from public;
 grant execute on function public.table_options(text) to anon, authenticated;
 
 -- ---------- Called by the edge function only ----------
-create function public.reserve_table(p_user uuid, p_table uuid, p_name text, p_phone text, p_guests int, p_deposit int, p_test boolean)
+create function public.reserve_table(p_user uuid, p_table uuid, p_name text, p_phone text, p_guests int, p_deposit int)
 returns public.table_bookings
 language plpgsql security definer set search_path = public as $$
 declare
@@ -127,15 +127,15 @@ begin
     select 'EV-' || string_agg(substr(abc, 1 + floor(random() * length(abc))::int, 1), '') into c from generate_series(1, 6);
     exit when not exists (select 1 from table_bookings where code = c);
   end loop;
-  insert into table_bookings (code, table_id, event_slug, user_id, name, phone, guests, table_name, price, deposit, test)
-  values (c, t.id, t.event_slug, p_user, trim(p_name), p_phone, p_guests, t.name, t.price, p_deposit, p_test)
+  insert into table_bookings (code, table_id, event_slug, user_id, name, phone, guests, table_name, price, deposit)
+  values (c, t.id, t.event_slug, p_user, trim(p_name), p_phone, p_guests, t.name, t.price, p_deposit)
   returning * into b;
   return b;
 end;
 $$;
 
 -- Records the payment provider's final answer. Safe to call more than once.
-create function public.settle_booking(p_booking uuid, p_paid boolean, p_amount int, p_operator_tid text, p_note text)
+create function public.settle_booking(p_booking uuid, p_paid boolean, p_amount int, p_operator_tid text, p_note text, p_test boolean)
 returns public.table_bookings
 language plpgsql security definer set search_path = public as $$
 declare
@@ -162,7 +162,7 @@ begin
     status_note = case when ok then null
                        when coalesce(p_amount, 0) <> b.deposit then 'Paid UGX ' || coalesce(p_amount, 0) || ', expected UGX ' || b.deposit
                        else 'Payment arrived after the table was gone' end,
-    operator_tid = p_operator_tid, paid_at = now()
+    operator_tid = p_operator_tid, test = p_test, paid_at = now()
   where id = b.id returning * into b;
 
   if b.user_id is not null then
@@ -179,10 +179,10 @@ begin
   return b;
 end;
 $$;
-revoke execute on function public.reserve_table(uuid, uuid, text, text, int, int, boolean) from public, anon, authenticated;
-revoke execute on function public.settle_booking(uuid, boolean, int, text, text) from public, anon, authenticated;
-grant execute on function public.reserve_table(uuid, uuid, text, text, int, int, boolean) to service_role;
-grant execute on function public.settle_booking(uuid, boolean, int, text, text) to service_role;
+revoke execute on function public.reserve_table(uuid, uuid, text, text, int, int) from public, anon, authenticated;
+revoke execute on function public.settle_booking(uuid, boolean, int, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.reserve_table(uuid, uuid, text, text, int, int) to service_role;
+grant execute on function public.settle_booking(uuid, boolean, int, text, text, boolean) to service_role;
 grant select on public.table_bookings, public.event_tables, public.events to service_role;
 
 -- ---------- Refunds (sent by hand; this keeps the record) ----------

@@ -21,7 +21,6 @@ const reply = (body: unknown, status = 200) =>
 const refuse = (error: string, status = 400) => reply({ error }, status);
 
 const paymentsOn = () => !!(env("NYLONPAY_API_KEY") && env("NYLONPAY_API_SECRET"));
-const isTest = () => env("NYLONPAY_API_KEY").startsWith("npk_test_");
 const nylon = () =>
   createNylonPay({
     apiKey: env("NYLONPAY_API_KEY"),
@@ -43,8 +42,8 @@ const view = (b: Booking) => ({
 // Errors we wrote for members start with "BOOK:". Anything else is logged, not shown.
 const memberMessage = (m: string) => (m.startsWith("BOOK:") ? m.slice(5) : null);
 
-async function settle(id: string, paid: boolean, amount: number, tid: string | null, note: string | null): Promise<Booking> {
-  const { data, error } = await db.rpc("settle_booking", { p_booking: id, p_paid: paid, p_amount: amount, p_operator_tid: tid, p_note: note });
+async function settle(id: string, paid: boolean, amount: number, tid: string | null, note: string | null, test = false): Promise<Booking> {
+  const { data, error } = await db.rpc("settle_booking", { p_booking: id, p_paid: paid, p_amount: amount, p_operator_tid: tid, p_note: note, p_test: test });
   if (error) throw error;
   return data as Booking;
 }
@@ -58,7 +57,12 @@ async function refresh(b: Booking): Promise<Booking> {
     return gone && b.status === "pending" ? await settle(b.id, false, 0, null, "The payment was never started") : b;
   }
   const s = res.value;
-  if (s.status === "successful" && s.currency === "UGX") return await settle(b.id, true, Math.round(Number(s.amount)), s.operatorTid, null);
+  if (s.status === "successful" && s.currency === "UGX") {
+    // Only the full record says whether this was a sandbox payment. The key's prefix doesn't.
+    const tx = await nylon().getTransaction({ reference: b.id });
+    if (tx.isErr) return b; // stays pending; the next check tries again
+    return await settle(b.id, true, Math.round(Number(s.amount)), s.operatorTid, null, tx.value.mode !== "live");
+  }
   if (s.status === "failed" || s.status === "cancelled") return await settle(b.id, false, 0, null, s.failureReason || "The payment was not completed");
   return b;
 }
@@ -89,7 +93,7 @@ async function start(userId: string, body: Record<string, unknown>) {
   const digits = String(body.phone ?? "").replace(/[\s+()-]/g, "").replace(/^0/, "256");
   if (!/^2567\d{8}$/.test(digits)) return refuse("Enter a Ugandan mobile money number, like 0772 123456.");
   const { data, error } = await db.rpc("reserve_table", {
-    p_user: userId, p_table: body.table, p_name: name, p_phone: digits, p_guests: body.guests, p_deposit: body.deposit, p_test: isTest(),
+    p_user: userId, p_table: body.table, p_name: name, p_phone: digits, p_guests: body.guests, p_deposit: body.deposit,
   });
   if (error) {
     const msg = memberMessage(error.message);
