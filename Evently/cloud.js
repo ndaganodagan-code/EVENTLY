@@ -243,6 +243,26 @@ C.saveReview = async (slug, stars, body) => { if (!C.on || !sb || !uid) return f
   const {error} = await sb.from("reviews").upsert({event_slug:slug, user_id:uid, stars, body}, {onConflict:"event_slug,user_id"});
   if (error) { E.toast(/row-level security/i.test(error.message) ? "You can rate this event once it has started." : "Your rating was not saved. Check your connection and try again."); return false; } return true; };
 C.deleteReview = async id => { if (!C.on || !sb) return false; const {error} = await sb.from("reviews").delete().eq("id", id); if (error) { E.toast("That review was not removed. Try again."); return false; } return true; };
+/* ---------- Table bookings: deposits are taken by the "table-booking" edge function ---------- */
+const TABLES_DOWN = "Table booking isn't available right now. Check your connection and try again.";
+async function bookingCall(body){
+  const {data} = await sb.auth.getSession(); if (!data.session) return {error:"Sign in to book a table."};
+  try {
+    const r = await fetch(URL_ + "/functions/v1/table-booking", {method:"POST", headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer " + data.session.access_token}, body:JSON.stringify(body)});
+    const j = await r.json(); return j.booking || j.error ? j : {error:TABLES_DOWN};
+  } catch(e) { return {error:TABLES_DOWN}; }
+}
+const rows = async q => { const {data, error} = await q; if (error) { console.warn("[Evently] tables:", error.message); return null; } return data; };
+C.tables = {
+  options: slug => C.on && sb ? rows(sb.rpc("table_options", {event:slug})) : null,
+  start: o => bookingCall(Object.assign({action:"start"}, o)),
+  check: id => bookingCall({action:"status", booking:id}),
+  mine: () => C.on && uid ? rows(sb.from("table_bookings").select("*").eq("user_id", uid).neq("status", "failed").order("created_at", {ascending:false}).limit(50)) : null,
+  forEvent: slug => rows(sb.from("event_tables").select("*").eq("event_slug", slug).eq("active", true).order("price")),
+  bookings: slug => rows(sb.from("table_bookings").select("*").eq("event_slug", slug).neq("status", "failed").order("created_at", {ascending:false})),
+  save: async (id, row) => { const {error} = await (id ? sb.from("event_tables").update(row).eq("id", id) : sb.from("event_tables").insert(row)); return error ? error.message : ""; },
+  admin: async (id, action) => { const {error} = await sb.rpc("admin_booking", {p_booking:id, p_action:action}); return error ? error.message : ""; }
+};
 C.bump = (slug, field) => { if (C.on && sb) sb.rpc("bump_stat", {slug, field}).then(() => {}, () => {}); };
 
 /* ---------- Sign in, sign up, reset ---------- */
