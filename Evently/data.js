@@ -3,7 +3,7 @@
            "partial"  = some details (time, venue, price) missing or from a short teaser
            "demo"     = invented sample content for testing; not a real event
    Times are local Africa/Kampala (UTC+3). Admins can edit, remove or replace any of this from the Admin page. */
-window.EVENTLY_CHECKED = "2026-12-06";
+window.EVENTLY_CHECKED = "2026-12-23";
 
 window.EVENTLY_CATEGORIES = [
   {id:"concerts", name:"Concerts", blurb:"Live shows, headliners and album nights"},
@@ -81,6 +81,37 @@ window.EVENTLY_VENUES = {
   "Millennium Grounds, Lugogo":{area:"Lugogo",lat:null,lng:null},
   "Warehouse Lounge, Centenary Park":{area:"Centenary Park",lat:null,lng:null},
   "Krug, Bandali Rise, Bugolobi":{area:"Bugolobi",lat:null,lng:null},
+  "Kardamom & Koffee, Kololo":{area:"Kololo",lat:null,lng:null},
+  "Blu Cloud, Ggaba Road":{area:"Bunga",lat:null,lng:null},
+  "Nomad Kampala, Bunga":{area:"Bunga",lat:null,lng:null},
+  "Le Jouri Lounge, Jinja":{area:"Jinja",lat:null,lng:null},
+  "Paradise Island Resort, Munyonyo":{area:"Munyonyo",lat:null,lng:null},
+  "Entebbe Forest Lodge, Garuga":{area:"Entebbe",lat:null,lng:null},
+  "Le Rêve Bar, Fort Portal":{area:"Fort Portal",lat:null,lng:null},
+  "Piato Restaurant, Nakasero":{area:"Nakasero",lat:null,lng:null},
+  "Four Points by Sheraton Kampala":{area:"Kololo",lat:null,lng:null},
+  "Hotel Africana":{area:"Kololo",lat:null,lng:null},
+  "Speke Resort Munyonyo":{area:"Munyonyo",lat:null,lng:null},
+  "Caroudjan Bistro Bar, Kisementi":{area:"Kisementi",lat:null,lng:null},
+  "Soroti Market":{area:"Soroti",lat:null,lng:null},
+  "Soroti Museum":{area:"Soroti",lat:null,lng:null},
+  "Kavumba Recreation Center, Wakiso":{area:"Wakiso",lat:null,lng:null},
+  "Nyungu Creatives' Village, Kabale":{area:"Kabale",lat:null,lng:null},
+  "Paridi Stadium, Adjumani":{area:"Adjumani",lat:null,lng:null},
+  "Royal Suites Bugolobi":{area:"Bugolobi",lat:null,lng:null},
+  "Silo 15, Bandali Rise":{area:"Bugolobi",lat:null,lng:null},
+  "Molecule Lounge & Restaurant, Kololo":{area:"Kololo",lat:null,lng:null},
+  "Fourteen Twenty, Bugolobi":{area:"Bugolobi",lat:null,lng:null},
+  "Stonehaven Restaurant & Winery":{area:"Kololo",lat:null,lng:null},
+  "Aldea Restaurant, Kabojja":{area:"Kabojja",lat:null,lng:null},
+  "Papaz Spot, Makindye":{area:"Makindye",lat:null,lng:null},
+  "La Cabana, Wampewo Avenue":{area:"Kololo",lat:null,lng:null},
+  "Silver Springs Hotel, Bugolobi":{area:"Bugolobi",lat:null,lng:null},
+  "Nyaika Hotel, Fort Portal":{area:"Fort Portal",lat:null,lng:null},
+  "Emin Pasha Hotel, Nakasero":{area:"Nakasero",lat:null,lng:null},
+  "Sheraton Gardens, Kampala":{area:"Nakasero",lat:null,lng:null},
+  "Centenary Park, Kampala":{area:"Kampala Central",lat:null,lng:null},
+  "Lake Victoria islands":{area:"Lake Victoria",lat:null,lng:null},
   "Evently Demo Hall, Ntinda":{area:"Ntinda",lat:0.3555,lng:32.6160},
   "Evently Demo Rooftop, Kololo":{area:"Kololo",lat:0.3345,lng:32.5905},
   "Evently Demo Gardens, Muyenga":{area:"Muyenga",lat:0.2960,lng:32.6150}
@@ -115,13 +146,13 @@ window.EVENTLY_VENUES = {
     desc:"Jamaican dancehall star Konshens headlines Vibe Republic at the Cricket Oval, Lugogo.",
     sources:[{name:EV,url:"https://evento.ug/event/81862247/konshens-live-kampala-2026/"},{name:"Pulse Uganda",url:"https://www.pulse.ug/story/konshens-kampala-concert-2026-tickets-2026110215275835805"}],booking:"https://evento.ug/event/81862247/konshens-live-kampala-2026/",verify:"verified",base:780});
   add({slug:"nina-roz-live-in-concert",title:"Nina Roz Live in Concert",cat:"concerts",tags:["music","afropop"],artists:["Nina Roz"],
-    start:"2026-12-11T18:00",venue:"Lugogo Hockey Grounds",city:"Kampala",price:{from:30000},organizer:"Not stated on listing",
-    desc:"Nina Roz headlines her own concert at Lugogo Hockey Grounds.",
-    sources:[{name:EV,url:"https://evento.ug/event/7709595/nina-roz-live-concert/"}],booking:"https://evento.ug/event/7709595/nina-roz-live-concert/",verify:"verified",base:520});
+    start:"2027-01-30T16:00",venue:"Lugogo Hockey Grounds",city:"Kampala",price:{from:30000,note:"Ordinary UGX 30,000; VIP 50,000; table of 8 UGX 3,000,000; VVIP table of 10 UGX 5,000,000."},organizer:"Sounds of a Dream",tickets:{"url":"https://momoticketing.com/events/nina-roz-live-in-concert","site":"MoMo Ticketing"},
+    desc:"Nina Roz headlines her own concert at Lugogo Hockey Grounds, moved from 11 December. The ticket page now shows 30 January 2027, with doors at 2 PM. Another listing shows 5 February, so check with the organizers before you travel.",
+    sources:[{name:EV,url:"https://evento.ug/event/7709595/nina-roz-live-concert/"}],booking:"https://momoticketing.com/events/nina-roz-live-in-concert",verify:"partial",base:520});
   add({slug:"mariam-ndagire-live-in-concert-2026",title:"Mariam Ndagire Live in Concert",cat:"concerts",tags:["music","kadongo kamu","legend"],artists:["Mariam Ndagire"],
-    start:"2026-12-11T18:00",venue:"Kingdom Kampala",city:"Kampala",price:{from:200000},organizer:"Not stated on listing",
-    desc:"Mariam Ndagire's 2026 concert at Kingdom Kampala.",
-    sources:[{name:EV,url:"https://evento.ug/event/11158460/mariam-ndagire-live-concert-2026/"}],booking:"https://evento.ug/event/11158460/mariam-ndagire-live-concert-2026/",verify:"verified",base:360});
+    start:"2027-01-08T18:00",timeTBC:true,venue:"Kingdom Kampala",city:"Kampala",price:{from:200000,note:"Price from the earlier listing. The organizers will confirm how existing tickets carry over."},organizer:"Not stated on listing",
+    desc:"Mariam Ndagire's Opus of Love concert at Kingdom Kampala, moved from 11 December to 8 January 2027.",
+    sources:[{name:"SoftPower News",url:"https://softpower.ug/mariam-ndagire-announces-new-dates-for-her-opus-of-love-concert/"},{name:EV,url:"https://evento.ug/event/11158460/mariam-ndagire-live-concert-2026/"}],booking:"https://evento.ug/event/11158460/mariam-ndagire-live-concert-2026/",verify:"verified",base:360});
   add({slug:"rachel-magoola-60-still-shining",tickets:{"url": "https://www.quicket.co.ug/", "site": "Quicket", "note": "Search the event name on Quicket. Also on MTN MoMo by dialling *165*20#."},title:"Rachel Magoola @ 60: Still Shining",cat:"concerts",tags:["music","afrigo","legend"],artists:["Rachel Magoola","Afrigo Band"],
     start:"2026-11-27T15:00",venue:"Kingdom Kampala",city:"Kampala",price:{from:100000,note:"Bronze UGX 100,000, Silver 200,000, Gold table of 4 UGX 2,000,000, Platinum table of 8 UGX 4,000,000."},organizer:"The Afrigo Band",
     desc:"Rachel Magoola celebrates 60 with a concert at Kingdom Kampala. Note: evento.ug lists a 3:00 PM start while allevents.in lists 11:00 AM. Confirm with the organizer.",
@@ -212,8 +243,8 @@ window.EVENTLY_VENUES = {
     start:"2026-11-28T18:00",venue:"Hotel Noesis",city:"Kampala",price:{from:30000},organizer:"Blackroots Academy of Soul",
     desc:"A soul and RnB evening with Blackroots Academy of Soul at Hotel Noesis.",sources:[{name:EV,url:"https://evento.ug/event/84741366/melanin-soul-and-rnb-feat-blackroots-academy-of-soul/"}],verify:"verified",base:120});
   add({slug:"great-maro-concert",title:"The Great Maro Concert",cat:"nightlife",tags:["music","bar night"],artists:["Maro"],
-    start:"2026-12-04T18:00",venue:"El Nivel Bar, Kiwatule",city:"Kampala",price:{note:"Ticketed. Holders should keep their tickets for the new date."},organizer:"Ronald Maro",status:"postponed",statusNote:"Postponed after the death of Jose Chameleone. Keep your tickets. A New Vision report mentions 12 February 2027, but Maro has not confirmed a new date.",
-    desc:"R&B singer Ronald Maro's Great Maro Concert. Note: evento.ug lists El Nivel Bar, Kiwatule, while Maro's own announcement named UMA Showgrounds, Lugogo.",sources:[{name:"New Vision",url:"https://www.newvision.co.ug/category/entertainment/maro-postpones-concert-to-mourn-chameleone-NV_245235_122026"},{name:"Sqoop",url:"https://www.sqoop.co.ug/202612/news/maro-postpones-concert-following-chameleones-death.html"},{name:EV,url:"https://evento.ug/event/16261174/great-maro-concert/"}],verify:"verified",base:180});
+    start:"2027-02-12T18:00",timeTBC:true,venue:"UMA Show Ground, Lugogo",city:"Kampala",price:{from:20000,note:"From UGX 20,000. Tickets bought for the December date should be kept."},organizer:"Ronald Maro",tickets:{"url":"https://www.pinnket.com/events/0C3747FA-3D37-47E0-9043-1FA99B6460FF/","site":"PinnKET"},
+    desc:"R&B singer Ronald Maro's Great Maro Concert, moved from December after the death of Jose Chameleone. PinnKET now sells tickets for 12 February 2027 at UMA, Lugogo.",sources:[{name:"PinnKET",url:"https://www.pinnket.com/events/0C3747FA-3D37-47E0-9043-1FA99B6460FF/"},{name:"New Vision",url:"https://www.newvision.co.ug/category/entertainment/maro-postpones-concert-to-mourn-chameleone-NV_245235_122026"},{name:"Sqoop",url:"https://www.sqoop.co.ug/202612/news/maro-postpones-concert-following-chameleones-death.html"},{name:EV,url:"https://evento.ug/event/16261174/great-maro-concert/"}],verify:"verified",base:180});
   add({slug:"fancy-at-7-nyama-edition",title:"Fancy @7: Nyama Edition",cat:"nightlife",tags:["party","anniversary","nyama choma"],
     start:"2026-12-04T19:00",timeTBC:true,venue:"Fancy Lounge, Kisasi-Kyanja Road",city:"Kampala",price:{note:"Price not stated."},organizer:"Fancy Lounge",
     desc:"Fancy Lounge marks its 7th anniversary with a nyama edition party on Kisasi-Kyanja Road.",sources:[{name:AI,url:"https://allevents.in/kampala/fancy-7-nyama-edition/200031033797518"}],verify:"partial",base:110});
@@ -339,11 +370,11 @@ window.EVENTLY_VENUES = {
     start:"2026-12-25T12:00",venue:"Kabira Country Club",city:"Kampala",price:{from:145000},organizer:"Kabira Country Club",
     desc:"A Christmas Day lunch buffet at Kabira Country Club.",sources:[{name:EV,url:"https://evento.ug/event/64419781/grand-christmas-day-lunch-buffet/"}],verify:"verified",base:80});
   add({slug:"new-years-eve-gala-mestil",title:"New Year's Eve Gala & Countdown",cat:"nightlife",tags:["new year","gala","party"],
-    start:"2026-12-31T18:00",end:"2027-01-01T02:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{from:300000},organizer:"Mestil Hotel",
-    desc:"Ring in 2027 with a gala dinner and countdown at Mestil Hotel.",sources:[{name:EV,url:"https://evento.ug/event/34434919/new-year-s-eve-gala-countdown/"}],verify:"verified",base:310});
+    start:"2026-12-31T18:00",end:"2027-01-01T00:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{from:300000,note:"UGX 300,000 per adult; UGX 150,000 per child (5 to 11)."},organizer:"Mestil Hotel",
+    artists:["Juliana Kanyomozi","Selector Jay"],desc:"Ring in 2027 with Juliana Kanyomozi and Selector Jay: a gala dinner at Amber Restaurant and fireworks at the Sanaar pool terrace.",sources:[{name:EV,url:"https://evento.ug/event/34434919/new-year-s-eve-gala-countdown/"}],verify:"verified",base:310});
   add({slug:"future-imaginations-festival",title:"Future Imaginations Festival",cat:"festivals",tags:["new year","island","festival"],
-    start:"2026-12-31T18:00",end:"2027-01-01T10:00",venue:"Lunkulu Island",city:"Lake Victoria",price:{free:true,note:"Listed as free. Check how to get to the island."},organizer:"Not stated on listing",
-    desc:"A New Year's festival on Lunkulu Island in Lake Victoria.",sources:[{name:EV,url:"https://evento.ug/event/77247870/future-imaginations-festival/"}],verify:"verified",base:350});
+    start:"2026-12-31T18:00",end:"2027-01-02T23:59",venue:"Lunkulu Island",city:"Lake Victoria",price:{free:true,note:"Listed as free. Check how to get to the island."},organizer:"Not stated on listing",
+    desc:"A three-day New Year's festival at the Bayimba Centre on Lunkulu Island in Lake Victoria, 31 December to 2 January.",sources:[{name:EV,url:"https://evento.ug/event/77247870/future-imaginations-festival/"}],verify:"verified",base:350});
   add({slug:"annual-tourism-gala-2026",title:"Annual Tourism Gala 2026",cat:"business",tags:["tourism","gala","networking"],
     start:"2026-11-27T09:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{free:true},organizer:"Not stated on listing",
     desc:"The 2026 tourism industry gala at Mestil Hotel.",sources:[{name:EV,url:"https://evento.ug/event/505970/annual-tourism-gala-2026/"}],verify:"verified",base:110});
@@ -416,9 +447,9 @@ window.EVENTLY_VENUES = {
     desc:"A fashion show featuring amputee models at the Kampala Marriott Hotel, with Kampala Lord Mayor Eng. Ronald Balimwezo Nsubuga billed as guest. RSVP on 0757 681 982.",
     sources:[{name:AI,url:"https://allevents.in/kampala/excessive-fashion-for-amputees/200031131517946"}],verify:"partial",base:90});
   add({slug:"countdown-nye-kampala-marriott",added:"2026-12-03",tickets:{"url":"https://www.quicket.co.ug/events/uganda/central-region/kampala/","site":"Quicket","note":"Search for The Countdown on Quicket."},title:"The Countdown: New Year's Eve Party",cat:"nightlife",tags:["new year","party","countdown"],
-    start:"2026-12-31T19:00",end:"2027-01-01T05:00",venue:"Kampala Marriott Hotel",city:"Kampala",price:{note:"Price not stated on the listing."},organizer:"Not stated on listing",
-    desc:"A New Year's Eve countdown party at the Kampala Marriott Hotel, Nsambya.",
-    sources:[{name:"Quicket",url:"https://www.quicket.co.ug/events/uganda/central-region/kampala/"}],verify:"partial",base:240});
+    start:"2026-12-31T19:00",end:"2027-01-01T05:00",venue:"Kampala Marriott Hotel",city:"Kampala",price:{from:150000,note:"Early bird UGX 120,000 while it lasts; regular 150,000; VIP Gold table of 5 UGX 2,000,000; VVIP Platinum table of 5 UGX 3,000,000."},organizer:"Kampala Marriott Hotel and Malembe Lifestyle",
+    desc:"A New Year's Eve countdown party in the Kampala Grand Ballroom at the Marriott, Nsambya.",
+    sources:[{name:"evento.ug",url:"https://evento.ug/event/38732200/kampala-marriott-new-years-eve-party-countdown/"},{name:"Quicket",url:"https://www.quicket.co.ug/events/uganda/central-region/kampala/"}],verify:"verified",base:240});
   add({slug:"bien-live-in-kampala-2027",added:"2026-12-03",title:"Bien Live in Kampala",cat:"concerts",tags:["afropop","music","kenya"],artists:["Bien"],
     start:"2027-05-22T18:00",timeTBC:true,venue:"Venue to be announced, Kampala",city:"Kampala",price:{note:"Prices not yet announced."},organizer:"Talent Africa Group",
     desc:"Kenyan singer Bien (of Sauti Sol) returns to Kampala as a headliner. He announced the date as a guest at Joshua Baraka's B'raka Land.",
@@ -427,6 +458,248 @@ window.EVENTLY_VENUES = {
     start:"2026-12-11T20:00",timeTBC:true,venue:"Aura Lounge, Kololo",city:"Kampala",price:{note:"Prices on Quicket. 18+ only."},organizer:"Smirnoff",
     desc:"Smirnoff presents The Pest Motion at Aura Lounge, Kololo, on Friday 11 December. Tickets are on Quicket. Over 18s only.",
     sources:[{name:"Quicket",url:"https://qkt.io/ThePestMotionDec"},{name:"Instagram (@pest_mc_1)",url:"https://www.instagram.com/pest_mc_1/"}],booking:"https://qkt.io/ThePestMotionDec",verify:"partial",base:300});
+
+  /* ---------- Festive season scan, 23 Dec 2026 ---------- */
+  add({slug:"delirio-wednesday-nandy-sheebah",added:"2026-12-23",title:"Delirio Wednesday ft. Nandy & Sheebah",cat:"nightlife",tags:["party","club","18+"],artists:["Nandy","Sheebah"],
+    start:"2026-12-23T18:00",end:"2026-12-24T06:00",venue:"Guvnor Uganda",city:"Kampala",price:{"free":true,"note":"Listed as free entry. Adults only."},organizer:"Guvnor Uganda",
+    desc:"Nandy joins Sheebah for the 911 album playlist at Guvnor, with Jeje Star, Etania, Selector Jay, Shakib Cham and Edwizzy Selekta on the music.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/598291276/delirio-wednesday-ft-sheebah/"}],booking:"https://evento.ug/event/598291276/delirio-wednesday-ft-sheebah/",verify:"verified",base:520});
+  add({slug:"comedy-store-awards-2026",added:"2026-12-23",title:"The Comedy Store Awards 2026",cat:"comedy",tags:["stand-up","awards","music"],artists:["Iryn Namubiru","Pallaso","Weasel","Pastor Wilson Bugembe","MC Mariachi","Dr Hilary Okello","Madrat & Chiko","Maulana & Reign"],
+    start:"2026-12-23T18:00",end:"2026-12-24T00:00",venue:"UMA Show Ground, Lugogo",city:"Kampala",price:{"from":30000,"note":"Ticket UGX 30,000; VIP UGX 60,000; table of 4 UGX 500,000."},organizer:"Comedy Store UG",
+    desc:"Alex Muhangi's Comedy Store hands out its 2026 awards with a night of stand-up and music from Iryn Namubiru, Pallaso, Weasel, Pastor Wilson Bugembe and a long list of comedians. Hosted by Kalela and Bree.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/752839230/comedy-store-awards-2026/"}],booking:"https://evento.ug/event/752839230/comedy-store-awards-2026/",verify:"verified",featured:true,base:700});
+  add({slug:"strictly-nyigos-mbarara",added:"2026-12-23",title:"Strictly Nyigos: Mbarara Edition",cat:"nightlife",tags:["dancehall","party"],
+    start:"2026-12-23T18:00",end:"2026-12-24T00:00",venue:"Shooters Bar & Grill, Mbarara",city:"Mbarara",price:{"from":30000,"note":"Early bird UGX 30,000; squad of 4 UGX 100,000. Tickets on Quicket."},organizer:"Shooters Bar & Grill",
+    desc:"The heavy-dancehall party comes to Mbarara. The poster's rules: no cameras, no amapiano.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/783478555/strictly-nyigoz-mbarara-edition/"}],booking:"https://evento.ug/event/783478555/strictly-nyigoz-mbarara-edition/",verify:"verified",base:260});
+  add({slug:"george-the-poet-soul-and-stanzas",added:"2026-12-23",tickets:{"url":"https://www.quicket.co.ug/events/406161-soul-stanzas-presents-george-the-poet","site":"Quicket"},title:"Soul & Stanzas presents George the Poet",cat:"culture",tags:["poetry","spoken word","music"],artists:["George the Poet"],
+    start:"2026-12-23T18:30",end:"2026-12-23T23:00",venue:"Kardamom & Koffee, Kololo",city:"Kampala",price:{"note":"One listing shows UGX 80,000 to 100,000. Check Quicket for current prices."},organizer:"Soul & Stanzas",
+    desc:"Award-winning spoken word artist George the Poet headlines the first Soul & Stanzas, joined by Ugandan poets and musicians. Doors open at 6:30 PM and the show starts at 8 PM.",
+    sources:[{"name":"Quicket","url":"https://www.quicket.co.ug/events/406161-soul-stanzas-presents-george-the-poet"}],booking:"https://www.quicket.co.ug/events/406161-soul-stanzas-presents-george-the-poet",verify:"partial",base:380});
+  add({slug:"winnie-nwagi-christmas-eve-tales",added:"2026-12-23",title:"Christmas Eve Live Band ft. Winnie Nwagi",cat:"concerts",tags:["christmas","live band","music"],artists:["Winnie Nwagi","Fauti Band"],
+    start:"2026-12-24T18:00",end:"2026-12-25T00:00",venue:"Tales Bar & Lounge, Bukoto",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"Tales Bar & Lounge",
+    desc:"Winnie Nwagi performs live with Fauti Band at Tales on Christmas Eve. Gero Humble Lion, DJ Phil and Villl DJ handle the music.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/56397316/christmas-eve-live-band-ft-winnie-nwagi/"}],booking:"https://evento.ug/event/56397316/christmas-eve-live-band-ft-winnie-nwagi/",verify:"verified",base:430});
+  add({slug:"blu-cloud-christmas-eve",added:"2026-12-23",title:"Blu Cloud Christmas Eve ft. DJ Malaika",cat:"nightlife",tags:["christmas","party","dj","18+"],artists:["DJ Malaika","Slick Stuart","DVJ Mercy Pro","City Girl","Fem DJ"],
+    start:"2026-12-24T18:00",end:"2026-12-25T00:00",venue:"Blu Cloud, Ggaba Road",city:"Kampala",price:{"free":true,"note":"Free entry as listed. Adults only."},organizer:"Blu Cloud",
+    desc:"Kenyan guest DJ Malaika plays Christmas Eve at Blu Cloud, next to Shell Bunga, with DVJ Mercy Pro, Slick Stuart, City Girl, Edwizzy and Fem DJ.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/217446287/blu-cloud-christmas-eve/"}],booking:"https://evento.ug/event/217446287/blu-cloud-christmas-eve/",verify:"verified",base:240});
+  add({slug:"christmas-kiromo-le-jouri-jinja",added:"2026-12-23",title:"Christmas Kiromo: Kadanke Dance Party",cat:"nightlife",tags:["christmas","party","dj","18+"],artists:["DJ Mike Dee","DJ Rayner"],
+    start:"2026-12-24T18:00",end:"2026-12-25T00:00",venue:"Le Jouri Lounge, Jinja",city:"Jinja",price:{"free":true,"note":"Free entry as listed. Adults only."},organizer:"Le Jouri Lounge",
+    desc:"New skul versus old skul: DJ Mike Dee takes on DJ Rayner at Le Jouri, along Bell Avenue in Jinja.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/349674197/christmas-kiromo-kadanke-dance-party/"}],booking:"https://evento.ug/event/349674197/christmas-kiromo-kadanke-dance-party/",verify:"verified",base:180});
+  add({slug:"nomad-xmas-eve-chelsea-sloan",added:"2026-12-23",title:"Nomad Xmas Eve ft. Chelsea Sloan",cat:"nightlife",tags:["christmas","party"],artists:["Chelsea Sloan"],
+    start:"2026-12-24T18:00",venue:"Nomad Kampala, Bunga",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"African Simba Events",
+    desc:"South Africa's Chelsea Sloan headlines Christmas Eve at Nomad, opposite Shell Bunga, hosted by African Simba. One listing gives the start as 4:30 PM, another as 6 PM.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/100957150/nomad-christmas-eve/"},{"name":"allevents.ug","url":"https://www.allevents.ug/events/christmas-eve-kampala-style-chelsea-sloan-joins-nomad-for-a-night-to-remember"}],booking:"https://evento.ug/event/100957150/nomad-christmas-eve/",verify:"partial",base:260});
+  add({slug:"velvet-and-vinyl-christmas-eve",added:"2026-12-23",title:"Velvet & Vinyl: Christmas Eve Edition",cat:"nightlife",tags:["christmas","soul","rnb","18+"],artists:["Selecta Jeff","DJ Bryan","DJ Kasbaby"],
+    start:"2026-12-24T15:00",venue:"Zouk Lounge, Spring Road, Bugolobi",city:"Kampala",price:{"free":true,"note":"Free entry. 18+."},organizer:"Zouk and Night Economy Events",
+    desc:"Soul, RnB and classics for Christmas Eve at Zouk in Bugolobi, with Selecta Jeff, DJ Bryan, DJ Kasbaby, DJ Anslem and Mact DJ.",
+    sources:[{"name":"allevents.ug","url":"https://www.allevents.ug/events/velvet-vinyl-christmas-eve-edition"}],booking:"https://www.allevents.ug/events/velvet-vinyl-christmas-eve-edition",verify:"verified",base:170});
+  add({slug:"christmas-unwrapped-paradise-island",added:"2026-12-23",title:"Christmas Unwrapped at Paradise Island Resort",cat:"family",tags:["christmas","family","bonfire"],
+    start:"2026-12-24T12:00",end:"2026-12-27T00:00",venue:"Paradise Island Resort, Munyonyo",city:"Kampala",price:{"from":300000,"note":"Christmas Day: adults UGX 350,000, under 14s UGX 180,000. Boxing Day: adults UGX 300,000, under 14s UGX 150,000."},organizer:"Paradise Island Resort",
+    desc:"Three days on the island: Christmas Eve dinner and bonfire, Christmas lunch with Santa and fire dancers, and a Boxing Day brunch. Kids movie nights throughout. The resort is at the Speke Resort Munyonyo marina.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/691465521/christmas-unwrapped/"}],booking:"https://evento.ug/event/691465521/christmas-unwrapped/",verify:"verified",base:150});
+  add({slug:"christmas-eve-dinner-mestil",added:"2026-12-23",title:"Christmas Eve Dinner at Mestil",cat:"food",tags:["christmas","dinner"],artists:["Royalty Deejays"],
+    start:"2026-12-24T18:00",end:"2026-12-24T23:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{"from":150000,"note":"UGX 150,000 per adult; UGX 75,000 per child (5 to 11)."},organizer:"Mestil Hotel & Residences",
+    desc:"Festive dinner with glühwein and eggnog at Amber Restaurant & Terrace, with music by Royalty Deejays.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/486933554/christmas-eve-dinner/"}],booking:"https://evento.ug/event/486933554/christmas-eve-dinner/",verify:"verified",base:80});
+  add({slug:"christmas-eve-buffet-kabira",added:"2026-12-23",title:"Christmas Eve Dinner Buffet at Kabira",cat:"food",tags:["christmas","dinner","live band"],
+    start:"2026-12-24T18:00",venue:"Kabira Country Club",city:"Kampala",price:{"from":90000,"note":"Adults UGX 90,000; under 12s UGX 55,000."},organizer:"Kabira Country Club",
+    desc:"A Christmas Eve buffet with a live band and live cooking counters at Kabira Country Club, from 6 PM till late.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/477801117/christmas-eve-dinner-buffet/"}],booking:"https://evento.ug/event/477801117/christmas-eve-dinner-buffet/",verify:"verified",base:80});
+  add({slug:"christmas-eve-carols-entebbe-forest-lodge",added:"2026-12-23",title:"Christmas Eve Carols at Entebbe Forest Lodge",cat:"family",tags:["christmas","carols","family","dinner"],artists:["Black Cord Band"],
+    start:"2026-12-24T18:00",end:"2026-12-25T00:00",venue:"Entebbe Forest Lodge, Garuga",city:"Entebbe",price:{"from":350000,"note":"Poster prices: USD 80 per person, USD 50 for ages 5 to 11, USD 35 under 5. Evento lists from UGX 350,000."},organizer:"Entebbe Forest Lodge",
+    desc:"Carols, acoustic music, dinner and a bonfire, with Black Cord Band.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/130835633/christmas-eve-evening-of-carols-music-celebration/"}],booking:"https://evento.ug/event/130835633/christmas-eve-evening-of-carols-music-celebration/",verify:"verified",base:110});
+  add({slug:"strings-and-beats-2nd-edition-ray-g",added:"2026-12-23",tickets:{"url":"https://www.pinnket.com/events/D683268F-6BC0-4826-97CB-0C11770AC31A/","site":"PinnKET"},title:"Strings & Beats 2nd Edition ft. Ray G",cat:"concerts",tags:["live band","music"],artists:["Ray G","The Sweet Jam Band"],
+    start:"2026-12-24T18:00",timeTBC:true,venue:"Le Rêve Bar, Fort Portal",city:"Fort Portal",price:{"from":20000,"note":"Ordinary UGX 20,000; tables: Silver 250,000, Gold 500,000, Platinum 1,000,000."},organizer:"The Sweet Jam Band",
+    desc:"The Sweet Jam Band brings Ray G to Le Rêve in Fort Portal for the second Strings & Beats.",
+    sources:[{"name":"PinnKET","url":"https://www.pinnket.com/events/D683268F-6BC0-4826-97CB-0C11770AC31A/"}],booking:"https://www.pinnket.com/events/D683268F-6BC0-4826-97CB-0C11770AC31A/",verify:"partial",base:260});
+  add({slug:"piato-christmas-live-jazz",added:"2026-12-23",title:"Christmas Day Live Jazz at Piato",cat:"food",tags:["christmas","jazz","live band","family"],
+    start:"2026-12-25T12:00",end:"2026-12-26T00:00",venue:"Piato Restaurant, Nakasero",city:"Kampala",price:{"from":130000,"note":"Christmas buffet: adults UGX 130,000, kids UGX 60,000 (poster prices)."},organizer:"Piato Restaurant",
+    desc:"Live jazz with a Christmas buffet, face painting and a Santa mascot for the kids, on Lumumba Avenue.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/595417052/piato-christmas-day-live-band-performance/"}],booking:"https://evento.ug/event/595417052/piato-christmas-day-live-band-performance/",verify:"verified",base:120});
+  add({slug:"villa-christmas-day-slick-stuart",added:"2026-12-23",title:"The Villa Christmas Day: Slick Stuart & D'Maestroz Band",cat:"nightlife",tags:["christmas","party","live band"],artists:["Slick Stuart","Kenneth Mugabi","D'Maestroz Band"],
+    start:"2026-12-25T18:00",end:"2026-12-26T06:00",venue:"The Villa Kampala",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"The Villa",
+    desc:"Good Vibes Friday lands on Christmas Day, with Slick Stuart and D'Maestroz Band, Kenneth Mugabi and DJs Young Mone, Scratch Lazor and Mas.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/934598778/villa-christmas-day/"}],booking:"https://evento.ug/event/934598778/villa-christmas-day/",verify:"verified",base:330});
+  add({slug:"afrigo-band-christmas-guvnor",added:"2026-12-23",title:"Friday Night Live ft. Afrigo Band",cat:"concerts",tags:["christmas","live band","legend","18+"],artists:["Afrigo Band"],
+    start:"2026-12-25T21:00",end:"2026-12-26T06:00",venue:"Guvnor Uganda",city:"Kampala",price:{"from":50000,"note":"Entry UGX 50,000. Adults only."},organizer:"Guvnor Uganda",
+    desc:"Afrigo Band plays Christmas night at Guvnor: great songs, great memories.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/40531952/christmas-day-friday-night-live/"}],booking:"https://evento.ug/event/40531952/christmas-day-friday-night-live/",verify:"verified",featured:true,base:480});
+  add({slug:"brunch-with-santa-four-points",added:"2026-12-23",title:"Brunch With Santa",cat:"family",tags:["christmas","brunch","family","kids"],
+    start:"2026-12-25T12:00",end:"2026-12-25T16:00",venue:"Four Points by Sheraton Kampala",city:"Kampala",price:{"from":110000,"note":"UGX 110,000 per person, 50% off for kids. Includes a welcome drink."},organizer:"Four Points by Sheraton Kampala",
+    desc:"Christmas brunch buffet at the Marketplace restaurant with a live band, a kids counter and a visit from Santa.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/125570328/brunch-santa/"}],booking:"https://evento.ug/event/125570328/brunch-santa/",verify:"verified",base:110});
+  add({slug:"christmas-lunch-hotel-africana",added:"2026-12-23",title:"Christmas Lunch at Hotel Africana",cat:"family",tags:["christmas","lunch","family","kids"],
+    start:"2026-12-25T12:00",end:"2026-12-25T16:00",venue:"Hotel Africana",city:"Kampala",price:{"from":150000,"note":"Adults UGX 150,000; ages 4 to 10 UGX 80,000. Swimming included."},organizer:"Hotel Africana",
+    desc:"A Christmas lunch buffet with plenty of kids' activities. Swimming is included.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/12858482/christmas-lunch/"}],booking:"https://evento.ug/event/12858482/christmas-lunch/",verify:"verified",base:90});
+  add({slug:"fairway-christmas-brunch",added:"2026-12-23",title:"Fairway Christmas Brunch ft. Fauti Band",cat:"family",tags:["christmas","brunch","family","live band"],artists:["Fauti Band"],
+    start:"2026-12-25T12:30",end:"2026-12-25T16:30",venue:"Fairway Hotel",city:"Kampala",price:{"from":165000,"note":"Adults UGX 165,000; kids UGX 85,000. The early bird offer ended on 10 December."},organizer:"Fairway Hotel",
+    desc:"Christmas brunch at Coco Social House with Fauti Band, a bouncing castle, face painting and swimming.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/2315488/fairway-christmas-brunch/"}],booking:"https://evento.ug/event/2315488/fairway-christmas-brunch/",verify:"verified",base:100});
+  add({slug:"christmas-at-speke-resort",added:"2026-12-23",title:"Christmas at Speke Resort Munyonyo",cat:"family",tags:["christmas","lunch","family","kids"],
+    start:"2026-12-25T12:00",end:"2026-12-25T18:00",venue:"Speke Resort Munyonyo",city:"Kampala",price:{"from":200000,"note":"Lake Terrace lunch or Sunset dinner: adults UGX 200,000, under 14s 90,000. Pool Pavilion: adults 250,000, under 14s 135,000."},organizer:"Speke Resort Munyonyo",
+    desc:"Christmas lunch buffets with a live band, evening dinner with a DJ, a petting zoo, a kids' carnival and a movie night.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/46747091/christmas-speke-resort/"}],booking:"https://evento.ug/event/46747091/christmas-speke-resort/",verify:"verified",base:140});
+  add({slug:"christmas-day-dinner-mestil",added:"2026-12-23",title:"Christmas Day Dinner at Mestil",cat:"food",tags:["christmas","dinner"],artists:["Royalty Deejays"],
+    start:"2026-12-25T18:00",end:"2026-12-25T22:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{"from":150000,"note":"UGX 150,000 per adult; UGX 75,000 per child (5 to 11)."},organizer:"Mestil Hotel & Residences",
+    desc:"A festive dinner buffet at Amber Restaurant & Terrace with music by Royalty Deejays.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/998823993/christmas-day-dinner/"}],booking:"https://evento.ug/event/998823993/christmas-day-dinner/",verify:"verified",base:70});
+  add({slug:"we-are-wan-xmas-groove",added:"2026-12-23",tickets:{"url":"https://www.quicket.co.ug/events/408435-we-are-wan-xmas-groove","site":"Quicket"},title:"We Are Wan Xmas Groove",cat:"nightlife",tags:["christmas","rave","dj","18+"],
+    start:"2026-12-25T19:00",end:"2026-12-26T04:00",venue:"Caroudjan Bistro Bar, Kisementi",city:"Kampala",price:{"from":20000,"note":"Early bird UGX 20,000 online, UGX 30,000 at the door. Strictly 18+."},organizer:"We Are Wan",
+    desc:"A Christmas night DJ party in Kisementi on the Quality Stacks sound system. Expect heavy strobe lights and loud sound.",
+    sources:[{"name":"Quicket","url":"https://www.quicket.co.ug/events/408435-we-are-wan-xmas-groove"}],booking:"https://www.quicket.co.ug/events/408435-we-are-wan-xmas-groove",verify:"partial",base:170});
+  add({slug:"suncity-festival-soroti-winnie-nwagi",added:"2026-12-23",title:"SunCity Festival ft. Winnie Nwagi",cat:"festivals",tags:["christmas","music","festival"],artists:["Winnie Nwagi"],
+    start:"2026-12-25T11:00",venue:"Soroti Market",city:"Soroti",price:{"note":"Price not stated."},organizer:"Sun City Amusement Park & Hotel",
+    desc:"Winnie Nwagi performs live in Soroti on Christmas Day.",
+    sources:[{"name":"allevents.in","url":"https://allevents.in/kampala/suncity-festival-25th-december/200031160013538"}],booking:"https://allevents.in/kampala/suncity-festival-25th-december/200031160013538",verify:"partial",base:220});
+  add({slug:"soroti-brunchill-rnb-edition",added:"2026-12-23",tickets:{"url":"https://events.ticketyo.com/tickets/soroti-brunchill/","site":"TicketYo"},title:"Soroti Brunchill: R&B Edition",cat:"nightlife",tags:["brunch","rnb","party","boxing day","18+"],artists:["Eyo Mackus","DJ Anselm","DJ Paul","Ojay (Mr Versatile)","DJ IK's"],
+    start:"2026-12-26T13:00",end:"2026-12-26T23:59",venue:"Soroti Museum",city:"Soroti",price:{"note":"Gold table of 5 UGX 400,000, with a Singleton bottle and mixers. Single entry price not stated. 18+."},organizer:"Bro Code",
+    desc:"Boxing Day R&B brunch at Soroti Museum with Eyo Mackus, DJ Anselm, DJ Paul, Ojay and DJ IK's, hosted by Kash Mane MC, MC Roggers and Em Chris. Dress code: beige and white. Bookings on 0705 757 364 or 0703 446 116.",
+    sources:[{"name":"TicketYo","url":"https://events.ticketyo.com/tickets/soroti-brunchill/"}],booking:"https://events.ticketyo.com/tickets/soroti-brunchill/",verify:"verified",base:280});
+  add({slug:"gospel-boxing-day-groove",added:"2026-12-23",tickets:{"url":"https://www.pinnket.com/events/41B5EF37-895E-4185-B0F9-863BEEA26E39/","site":"PinnKET"},title:"Gospel Boxing Day Groove",cat:"family",tags:["gospel","boxing day","family","kids"],artists:["Damasco Segmento","Coopy Bly","John Marie","Pr. Ivan Mudumba","Twina Herbert","Jean Peace","Lena Price"],
+    start:"2026-12-26T08:00",end:"2026-12-26T22:00",venue:"Lugogo Hockey Grounds",city:"Kampala",price:{"from":10000,"note":"Kids UGX 10,000; adults 15,000; VIP 150,000; VVIP 300,000 (promotion prices on the poster)."},organizer:"Joyful Praise Entertainment",
+    desc:"A gospel family day at Lugogo with live artists, a praise dance competition, treasure hunt, sack races and tug of war.",
+    sources:[{"name":"PinnKET","url":"https://www.pinnket.com/events/41B5EF37-895E-4185-B0F9-863BEEA26E39/"}],booking:"https://www.pinnket.com/events/41B5EF37-895E-4185-B0F9-863BEEA26E39/",verify:"verified",base:300});
+  add({slug:"kavumba-boxing-day",added:"2026-12-23",tickets:{"url":"https://events.ticketyo.com/tickets/kavumba-boxing-day/","site":"TicketYo"},title:"Kavumba Boxing Day",cat:"festivals",tags:["boxing day","music","family"],artists:["King Saha","Rema Namakula","Spice Diana","Fik Fameica","Alien Skin","B2C Soldiers"],
+    start:"2026-12-26T08:30",end:"2026-12-27T08:30",venue:"Kavumba Recreation Center, Wakiso",city:"Wakiso",price:{"from":15000,"note":"Ordinary UGX 15,000; VIP 30,000; kids 7,000; table 500,000."},organizer:"Kavumba Recreation Center",
+    desc:"A big Boxing Day family show in Wakiso with King Saha, Rema, Spice Diana, Fik Fameica, Alien Skin and B2C, plus comedy, swimming, children's games and a zoo.",
+    sources:[{"name":"TicketYo","url":"https://events.ticketyo.com/tickets/kavumba-boxing-day/"}],booking:"https://events.ticketyo.com/tickets/kavumba-boxing-day/",verify:"verified",featured:true,base:560});
+  add({slug:"tutahe-festival-2026-kabale",added:"2026-12-23",title:"Tutahe Festival 2026",cat:"culture",tags:["festival","art","music","tourism"],
+    start:"2026-12-26T14:00",end:"2026-12-27T00:00",venue:"Nyungu Creatives' Village, Kabale",city:"Kabale",price:{"from":20000,"note":"Entry UGX 20,000."},organizer:"BE Events & Management Co",
+    desc:"A celebration of music, art and tourism in the misty hills of Kigezi, at Nyungu Creatives' Village.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/5450615/tutahe-festival-2026/"}],booking:"https://evento.ug/event/5450615/tutahe-festival-2026/",verify:"verified",base:230});
+  add({slug:"afro-nile-festival-2026",added:"2026-12-23",tickets:{"url":"https://www.pinnket.com/events/D34A7240-DCFB-4AAB-9F7A-A2407B9814D4/","site":"PinnKET"},title:"Afro Nile Festival 2026",cat:"festivals",tags:["music","culture","festival"],
+    start:"2026-12-26T12:00",timeTBC:true,venue:"Paridi Stadium, Adjumani",city:"Adjumani",price:{"from":20000,"note":"From UGX 20,000 in advance, UGX 25,000 at the gate. Booking fee added."},organizer:"B14 Travel and Events",
+    desc:"A West Nile festival of culture, creativity and youth at Paridi Stadium in Adjumani.",
+    sources:[{"name":"PinnKET","url":"https://www.pinnket.com/events/D34A7240-DCFB-4AAB-9F7A-A2407B9814D4/"}],booking:"https://www.pinnket.com/events/D34A7240-DCFB-4AAB-9F7A-A2407B9814D4/",verify:"partial",base:240});
+  add({slug:"melanin-soul-rnb-alchemist-boxing-day",added:"2026-12-23",title:"Melanin Soul & RnB at The Alchemist",cat:"concerts",tags:["rnb","soul","live band","boxing day"],artists:["Blackroots Academy of Soul"],
+    start:"2026-12-26T17:00",end:"2026-12-27T00:00",venue:"The Alchemist Kitchen and Bar, Bugolobi",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"The Alchemist Kampala",
+    desc:"Blackroots Academy of Soul brings soul and RnB to The Alchemist on Boxing Day.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/54931388/melanin-soul-rnb/"}],booking:"https://evento.ug/event/54931388/melanin-soul-rnb/",verify:"verified",base:220});
+  add({slug:"villa-boxing-day-lydia-jazmine",added:"2026-12-23",title:"The Villa Boxing Day ft. Lydia Jazmine",cat:"nightlife",tags:["boxing day","party","live band"],artists:["Lydia Jazmine","Facile Band"],
+    start:"2026-12-26T18:00",end:"2026-12-27T06:00",venue:"The Villa Kampala",city:"Kampala",price:{"free":true,"note":"Free entry as listed. Adults only."},organizer:"The Villa",
+    desc:"Lifestyle Saturday's Boxing Day special: Lydia Jazmine performs live with Facile Band, plus DJs Max Stunner, Jerry, Mato and Sky 256.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/803692893/villa-lifestyle-saturday-boxing-day-ft-lydia-jazmine/"}],booking:"https://evento.ug/event/803692893/villa-lifestyle-saturday-boxing-day-ft-lydia-jazmine/",verify:"verified",base:350});
+  add({slug:"abeeka-band-boxing-day-jinja",added:"2026-12-23",title:"Boxing Day Live ft. Abeeka Band",cat:"concerts",tags:["boxing day","live band","18+"],artists:["Abeeka Band"],
+    start:"2026-12-26T18:00",end:"2026-12-27T00:00",venue:"Le Jouri Lounge, Jinja",city:"Jinja",price:{"free":true,"note":"Free entry as listed."},organizer:"Le Jouri Lounge",
+    desc:"Abeeka Band plays live at Le Jouri in Jinja on Boxing Day.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/192589684/boxing-day-live/"}],booking:"https://evento.ug/event/192589684/boxing-day-live/",verify:"verified",base:210});
+  add({slug:"boxing-day-bubbly-brunch-speke",added:"2026-12-23",title:"Boxing Day Bubbly Brunch at Speke Resort",cat:"food",tags:["boxing day","brunch","family","live band"],
+    start:"2026-12-26T12:00",end:"2026-12-26T16:00",venue:"Speke Resort Munyonyo",city:"Kampala",price:{"from":200000,"note":"Adults UGX 200,000; under 14s UGX 90,000."},organizer:"Speke Resort Munyonyo",
+    desc:"Bubbly brunch at Sunset Restaurant with a live band, a kids' carnival, the petting zoo and a movie night.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/883827216/boxing-day-bubbly-brunch/"}],booking:"https://evento.ug/event/883827216/boxing-day-bubbly-brunch/",verify:"verified",base:110});
+  add({slug:"boxing-day-brunch-mestil",added:"2026-12-23",title:"Boxing Day Brunch at Mestil",cat:"food",tags:["boxing day","brunch"],artists:["Royalty Deejays"],
+    start:"2026-12-26T12:00",end:"2026-12-26T16:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{"from":150000,"note":"UGX 150,000 per adult; UGX 75,000 per child (5 to 11)."},organizer:"Mestil Hotel & Residences",
+    desc:"Boxing Day brunch at Amber Restaurant & Terrace with Royalty Deejays.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/684868210/boxing-day-brunch/"}],booking:"https://evento.ug/event/684868210/boxing-day-brunch/",verify:"verified",base:70});
+  add({slug:"boxing-day-sheraton",added:"2026-12-23",title:"Boxing Day Lunch & Dinner at Sheraton",cat:"food",tags:["boxing day","lunch","dinner"],artists:["Amani Exquisite Band"],
+    start:"2026-12-26T12:00",end:"2026-12-26T23:00",venue:"Sheraton Kampala Hotel",city:"Kampala",price:{"from":160000,"note":"Lunch (12 to 5 PM) UGX 160,000; dinner (7 to 11 PM) UGX 190,000. Half price for ages 4 to 12."},organizer:"Sheraton Kampala",
+    desc:"Boxing Day feasts at Paradise Restaurant with music by Amani Exquisite Band.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/21257376/boxing-day-dinner/"}],booking:"https://evento.ug/event/21257376/boxing-day-dinner/",verify:"verified",base:80});
+  add({slug:"royal-boxing-day-bugolobi",added:"2026-12-23",title:"Royal Boxing Day",cat:"food",tags:["boxing day","local food"],
+    start:"2026-12-26T18:00",end:"2026-12-27T00:00",venue:"Royal Suites Bugolobi",city:"Kampala",price:{"from":70000,"note":"UGX 70,000 per person."},organizer:"Royal Suites",
+    desc:"A taste of Uganda: local flavours and street-food favourites at Royal Suites Bugolobi.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/88420837/royal-boxing-day/"}],booking:"https://evento.ug/event/88420837/royal-boxing-day/",verify:"verified",base:70});
+  add({slug:"grdn-daycation-silo-15",added:"2026-12-23",tickets:{"url":"https://mookh.com/silodaycationdecemberedition/","site":"Mookh"},title:"GRDN Daycation Xperience",cat:"nightlife",tags:["day party","party"],
+    start:"2026-12-27T12:00",venue:"Silo 15, Bandali Rise",city:"Kampala",price:{"from":100000,"note":"Cover UGX 100,000; table of 8 UGX 1,000,000."},organizer:"Silo 15 and Bandali Manor",
+    desc:"The December daycation party at Silo 15 in Bugolobi, from midday. Tickets are on Mookh.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/331911828/grdn-daycation/"}],booking:"https://mookh.com/silodaycationdecemberedition/",verify:"verified",base:290});
+  add({slug:"chameleone-tribute-jinja-le-jouri",added:"2026-12-23",title:"Dr Jose Chameleone Tribute: Celebrating the Life of a Legend",cat:"concerts",tags:["tribute","music","legend","18+"],artists:["Pallaso","Weasel","DJ Shiru"],
+    start:"2026-12-27T18:00",end:"2026-12-28T06:00",venue:"Le Jouri Lounge, Jinja",city:"Jinja",price:{"free":true,"note":"Free entry as listed. Adults only."},organizer:"Le Jouri Lounge",
+    desc:"Pallaso, Weasel and DJ Shiru celebrate the life and music of Jose Chameleone, live in Jinja.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/193566574/dr-jose-chameleone-tribute-celebrating-life-of-legend/"}],booking:"https://evento.ug/event/193566574/dr-jose-chameleone-tribute-celebrating-life-of-legend/",verify:"verified",base:450});
+  add({slug:"womens-social-kampala-edition",added:"2026-12-23",tickets:{"url":"https://www.eventbrite.co.uk/e/the-women-social-tickets-2003686327744","site":"Eventbrite"},title:"The Women's Social: Kampala Edition",cat:"food",tags:["brunch","women","networking"],
+    start:"2026-12-28T15:00",end:"2026-12-28T19:00",venue:"Molecule Lounge & Restaurant, Kololo",city:"Kampala",price:{"from":250000,"note":"UGX 250,000 or £45, including food and cocktails."},organizer:"Raising Me & Mine",
+    desc:"A four-hour ladies' brunch connecting women in Uganda and the diaspora. Come alone or with friends.",
+    sources:[{"name":"allevents.ug","url":"https://www.allevents.ug/events/the-womens-social-kampala-editionpresented-by-raising-me-mine"}],booking:"https://www.eventbrite.co.uk/e/the-women-social-tickets-2003686327744",verify:"verified",base:130});
+  add({slug:"detty-december-compozers-1420",added:"2026-12-23",title:"Detty December Kampala ft. The Compozers",cat:"nightlife",tags:["afrobeats","amapiano","party","live band","21+"],artists:["The Compozers"],
+    start:"2026-12-29T12:00",end:"2026-12-30T05:00",venue:"Fourteen Twenty, Bugolobi",city:"Kampala",price:{"note":"Price not stated on the listing. Strictly 21+ with ID."},organizer:"256LinkUp and DLT",
+    desc:"The Compozers headline a 17-hour party of Afrobeats, amapiano, Ugandan hits, hip-hop, R&B and bashment. Listings disagree on the start: midday or 3 PM.",
+    sources:[{"name":"allevents.ug","url":"https://www.allevents.ug/events/detty-december-ft-the-compozers-at-1420"},{"name":"Oazis","url":"https://oazis.app/en/event/256linkup-x-dlt-presents-detty-december-kampala-kampala"}],booking:"https://www.allevents.ug/events/detty-december-ft-the-compozers-at-1420",verify:"partial",featured:true,base:540});
+  add({slug:"midnight-east-silo-15",added:"2026-12-23",title:"Midnight East: Four Cities, One Midnight",cat:"nightlife",tags:["new year","party","countdown"],
+    start:"2026-12-31T18:00",end:"2027-01-01T06:00",venue:"Silo 15, Bandali Rise",city:"Kampala",price:{"note":"Listings disagree: free entry on some, UGX 100,000 on another. Check with Silo 15."},organizer:"Swangz Avenue",
+    desc:"Kampala, Kigali, Nairobi and Dar es Salaam count down to 2027 together. The Kampala party is at Silo 15, Bugolobi.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/81994934/midnight-east/"},{"name":"allevents.ug","url":"https://www.allevents.ug/events/cross-into-2027-at-silo-15-with-midnight-east"},{"name":"Oazis","url":"https://oazis.app/en/whats-on/kampala"}],booking:"https://evento.ug/event/81994934/midnight-east/",verify:"partial",featured:true,base:560});
+  add({slug:"villa-new-year-elijah-kitaka",added:"2026-12-23",title:"The Villa New Year Celebration ft. Elijah Kitaka",cat:"nightlife",tags:["new year","party","live music"],artists:["Elijah Kitaka","Double Black","Thomas Todd","Slick Stuart"],
+    start:"2026-12-31T18:00",end:"2027-01-01T06:00",venue:"The Villa Kampala",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"The Villa",
+    desc:"Elijah Kitaka performs live alongside Double Black and Thomas Todd, with Slick Stuart, Maker Breaker and DJ Max Stunner taking the night into 2027.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/297566808/villa-new-year-celebration/"}],booking:"https://evento.ug/event/297566808/villa-new-year-celebration/",verify:"verified",base:400});
+  add({slug:"50-years-of-greatness-mesach-semakula",added:"2026-12-23",title:"50 Years of Greatness: New Year Fireworks",cat:"concerts",tags:["new year","fireworks","music","legend"],artists:["Mesach Semakula","Eddy Yawe","Spice Diana"],
+    start:"2026-12-31T18:00",end:"2027-01-01T06:00",venue:"Papaz Spot, Makindye",city:"Kampala",price:{"from":20000,"note":"Standard UGX 20,000; VIP UGX 50,000."},organizer:"Mesach Semakula",
+    desc:"Sir Mesach Semakula, Eddy Yawe and Spice Diana perform at Papaz Spot, Makindye, with fireworks at midnight.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/38613533/50-years-of-greatness-new-years-fireworks/"}],booking:"https://evento.ug/event/38613533/50-years-of-greatness-new-years-fireworks/",verify:"verified",base:430});
+  add({slug:"the-countdown-black-panther",added:"2026-12-23",title:"The Countdown: New Year's Eve at Black Panther",cat:"nightlife",tags:["new year","party","countdown"],
+    start:"2026-12-31T15:00",end:"2027-01-01T06:00",venue:"Black Panther Lounge, Bukoto-Kisaasi",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"Black Panther Kampala",
+    desc:"The last party of 2026 at Black Panther, from 3 PM till late.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/310255495/new-year-s-eve-countdown/"}],booking:"https://evento.ug/event/310255495/new-year-s-eve-countdown/",verify:"verified",base:230});
+  add({slug:"new-years-eve-rooftop-aldea",added:"2026-12-23",title:"New Year's Eve at The Rooftop",cat:"nightlife",tags:["new year","fireworks","rooftop"],artists:["DJ Sean"],
+    start:"2026-12-31T19:00",end:"2027-01-01T06:00",venue:"Aldea Restaurant, Kabojja",city:"Kampala",price:{"free":true,"note":"Free entry as listed."},organizer:"Aldea Kampala",
+    desc:"Fireworks from the rooftop at Aldea on Windsor Crescent, with DJ Sean.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/264952841/new-year-s-eve-rooftop/"}],booking:"https://evento.ug/event/264952841/new-year-s-eve-rooftop/",verify:"verified",base:180});
+  add({slug:"nye-grand-bonanza-la-cabana",added:"2026-12-23",title:"New Year's Eve Grand Bonanza at La Cabana",cat:"food",tags:["new year","dinner","live band","family"],
+    start:"2026-12-31T18:00",end:"2027-01-01T00:00",venue:"La Cabana, Wampewo Avenue",city:"Kampala",price:{"from":120000,"note":"Adults UGX 120,000; kids 10 and under UGX 70,000. Taxes included."},organizer:"La Cabana Bar & Restaurant",
+    desc:"Brazilian churrasco, a live band and cake cutting to close out 2026.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/919014598/new-year-s-eve-grand-bonanza/"}],booking:"https://evento.ug/event/919014598/new-year-s-eve-grand-bonanza/",verify:"verified",base:130});
+  add({slug:"champagne-deluxe-nye-le-chateau",added:"2026-12-23",title:"NYE Celebrations: The Champagne Deluxe",cat:"food",tags:["new year","fireworks","bottomless"],
+    start:"2026-12-31T19:00",end:"2027-01-01T06:00",venue:"Le Château Brasserie Belge",city:"Kampala",price:{"from":400000,"note":"UGX 400,000 per person. Couples' staycation with brunch UGX 1,500,000."},organizer:"Le Château Brasserie Belge",
+    desc:"Bottomless cocktails, champagne and sparkling wine with fine food, guest DJs and fireworks at Le Château.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/890656312/nye-celebrations-champagne-deluxe/"}],booking:"https://evento.ug/event/890656312/nye-celebrations-champagne-deluxe/",verify:"verified",base:170});
+  add({slug:"stonehaven-bottomless-brunch-nye",added:"2026-12-23",title:"Stonehaven Bottomless Brunch",cat:"food",tags:["new year","brunch","bottomless"],artists:["Melyvn DJ"],
+    start:"2026-12-31T12:00",end:"2026-12-31T18:00",venue:"Stonehaven Restaurant & Winery",city:"Kampala",price:{"from":250000,"note":"UGX 250,000 per person."},organizer:"Stonehaven Restaurant & Winery",
+    desc:"A daytime New Year's Eve brunch on Malcolm X Avenue, with music by Melyvn DJ.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/40544642/stonehaven-bottomless-brunch/"}],booking:"https://evento.ug/event/40544642/stonehaven-bottomless-brunch/",verify:"verified",base:110});
+  add({slug:"nye-bbq-countdown-athena",added:"2026-12-23",title:"New Year's Eve BBQ Dinner & Countdown Party",cat:"food",tags:["new year","bbq","fireworks"],
+    start:"2026-12-31T20:00",end:"2027-01-01T06:00",venue:"Best Western Plus The Athena Hotel",city:"Kampala",price:{"from":120000,"note":"UGX 120,000 per person."},organizer:"The Athena Hotel",
+    desc:"Poolside BBQ dinner with a live DJ and fireworks at the Athena Hotel.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/7847255/new-year-s-eve-bbq-dinner-countdown-party/"}],booking:"https://evento.ug/event/7847255/new-year-s-eve-bbq-dinner-countdown-party/",verify:"verified",base:110});
+  add({slug:"nye-mongolian-night-kabira",added:"2026-12-23",title:"New Year's Eve Mongolian Night",cat:"food",tags:["new year","dinner","fireworks"],
+    start:"2026-12-31T18:30",venue:"Kabira Country Club",city:"Kampala",price:{"from":95000,"note":"Adults UGX 95,000; under 12s UGX 60,000."},organizer:"Kabira Country Club",
+    desc:"Mongolian live grill, pasta and dessert counters, a DJ and fireworks at Kabira Country Club.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/776663326/new-year-s-eve-mongolian-night/"}],booking:"https://evento.ug/event/776663326/new-year-s-eve-mongolian-night/",verify:"verified",base:110});
+  add({slug:"new-years-bbq-silver-springs",added:"2026-12-23",title:"New Year's BBQ Experience",cat:"food",tags:["new year","bbq","live band"],
+    start:"2026-12-31T18:00",end:"2027-01-01T06:00",venue:"Silver Springs Hotel, Bugolobi",city:"Kampala",price:{"free":true,"note":"Free entry. BBQ is UGX 60,000 per person."},organizer:"Silver Springs Hotel",
+    desc:"A live band, a DJ and a New Year's barbecue on Port Bell Road, Bugolobi.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/32678607/new-year-s-bbq-experience/"}],booking:"https://evento.ug/event/32678607/new-year-s-bbq-experience/",verify:"verified",base:110});
+  add({slug:"nye-disco-tronic-motiv",added:"2026-12-23",tickets:{"url":"https://www.quicket.co.ug/events/408853-2026-nye-x-disco-tronic-kampala","site":"Quicket"},title:"NYE x Disco Tronic Kampala",cat:"nightlife",tags:["new year","electronic","rave","dj"],
+    start:"2026-12-31T21:00",end:"2027-01-01T06:00",venue:"Motiv UG, Bugolobi",city:"Kampala",price:{"from":20000},organizer:"Underground Kampala and Disco Tronic Kampala",
+    desc:"Two collectives share one stage for a New Year's Eve of hypnotic rhythms and futuristic disco. The line-up has not been announced.",
+    sources:[{"name":"Quicket","url":"https://www.quicket.co.ug/events/408853-2026-nye-x-disco-tronic-kampala"}],booking:"https://www.quicket.co.ug/events/408853-2026-nye-x-disco-tronic-kampala",verify:"partial",base:200});
+  add({slug:"fireworks-fiesta-nyaika-fort-portal",added:"2026-12-23",title:"Fireworks Fiesta",cat:"family",tags:["new year","fireworks","family","live band"],artists:["Sweet Jam Band"],
+    start:"2026-12-31T18:00",end:"2027-01-01T06:00",venue:"Nyaika Hotel, Fort Portal",city:"Fort Portal",price:{"free":true,"note":"Free entry as listed."},organizer:"Nyaika Hotel",
+    desc:"Fireworks, a kids' play park, a DJ and Sweet Jam Band to welcome 2027 in Fort Portal.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/13292639/fireworks-fiesta/"}],booking:"https://evento.ug/event/13292639/fireworks-fiesta/",verify:"verified",base:190});
+  add({slug:"new-years-brunch-mestil",added:"2026-12-23",title:"New Year's Brunch at Mestil",cat:"food",tags:["new year","brunch","family","live band"],artists:["Bingo Band","Royalty Deejays"],
+    start:"2027-01-01T12:00",end:"2027-01-01T16:00",venue:"Mestil Hotel & Residences",city:"Kampala",price:{"from":150000,"note":"UGX 150,000 per adult; UGX 75,000 per child (5 to 11)."},organizer:"Mestil Hotel & Residences",
+    desc:"Start 2027 with a gourmet brunch, bubbly and Bingo Band, with poolside garden activities for kids.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/847172997/new-year-s-brunch/"}],booking:"https://evento.ug/event/847172997/new-year-s-brunch/",verify:"verified",base:80});
+  add({slug:"watumbe-block-party-peanuts",added:"2026-12-23",tickets:{"url":"https://www.quicket.co.ug/events/407623-watumbe-block-party-with-peanuts","site":"Quicket"},title:"Watumbe Block Party with Peanuts",cat:"nightlife",tags:["street party","party"],
+    start:"2027-01-08T11:00",end:"2027-01-09T00:00",venue:"Venue to be announced, Kampala",city:"Kampala",price:{"from":50000,"note":"UGX 50,000 to 1,000,000."},organizer:"Not stated on listing",
+    desc:"A block party in Kampala. The venue has not been announced.",
+    sources:[{"name":"Quicket","url":"https://www.quicket.co.ug/events/407623-watumbe-block-party-with-peanuts"}],booking:"https://www.quicket.co.ug/events/407623-watumbe-block-party-with-peanuts",verify:"partial",base:150});
+  add({slug:"kids-camping-adventure-lake-victoria",added:"2026-12-23",title:"Kids Camping Adventure",cat:"family",tags:["kids","camping","outdoor"],
+    start:"2027-01-15T10:00",end:"2027-01-17T12:00",venue:"Lake Victoria islands",city:"Entebbe",price:{"from":50000,"note":"UGX 50,000 reserves a slot. Ask the organizer for the full fee."},organizer:"Pause Conservations",
+    desc:"A weekend island camp for children aged 6 to 15: storytelling, swimming classes, ziplining, a nature walk and a campfire. Register on 0775 073 228.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/937734799/kids-camping-adventure/"}],booking:"https://evento.ug/event/937734799/kids-camping-adventure/",verify:"partial",base:120});
+  add({slug:"after-10-stars-of-spice-diana",added:"2026-12-23",title:"After 10 Stars of Spice Diana",cat:"concerts",tags:["music","afropop","anniversary"],artists:["Spice Diana","King Saha"],
+    start:"2027-01-16T18:00",end:"2027-01-17T00:00",venue:"Kampala Marriott Hotel",city:"Kampala",price:{"from":150000,"note":"Entry UGX 150,000."},organizer:"Spice Diana",
+    desc:"Spice Diana's After 10 Stars concert at the Kampala Marriott Hotel in Nsambya, with King Saha also on the bill.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/33635926/after-10-stars-of-spice-diana/"}],booking:"https://evento.ug/event/33635926/after-10-stars-of-spice-diana/",verify:"verified",featured:true,base:640});
+  add({slug:"omulangira-ndawusi-35-years",added:"2026-12-23",tickets:{"url":"https://www.pinnket.com/events/5613FEA9-6540-48F8-B42B-BE130F9A9B4E/","site":"PinnKET"},title:"Omulangira Ndawusi: 35 Years of the Radio Giant",cat:"concerts",tags:["music","comedy","radio","anniversary"],artists:["Omulangira Ndawusi"],
+    start:"2027-01-22T16:00",end:"2027-01-22T23:59",venue:"Sheraton Gardens, Kampala",city:"Kampala",price:{"from":150000,"note":"Silver UGX 150,000; tables UGX 3,000,000 and 5,000,000."},organizer:"Ssekeba Events",
+    desc:"Ugandan artistes, comedians and MCs celebrate Omulangira Ndawusi's 35 years on radio.",
+    sources:[{"name":"PinnKET","url":"https://www.pinnket.com/events/5613FEA9-6540-48F8-B42B-BE130F9A9B4E/"}],booking:"https://www.pinnket.com/events/5613FEA9-6540-48F8-B42B-BE130F9A9B4E/",verify:"verified",base:320});
+  add({slug:"unplugged-conversations-irene-ntale",added:"2026-12-23",tickets:{"url":"https://www.pinnket.com/events/9863A69F-2657-43F3-812C-2583CEB7A9EA/","site":"PinnKET"},title:"Unplugged Conversations: An Evening With Irene Ntale",cat:"concerts",tags:["acoustic","music","live"],artists:["Irene Ntale"],
+    start:"2027-01-25T19:00",venue:"Emin Pasha Hotel, Nakasero",city:"Kampala",price:{"from":120000,"note":"UGX 120,000 per guest, including a barbecue."},organizer:"Musical Mind Podcast",
+    desc:"Acoustic music meets real conversation: an intimate evening with Irene Ntale at the Emin Pasha.",
+    sources:[{"name":"PinnKET","url":"https://www.pinnket.com/events/9863A69F-2657-43F3-812C-2583CEB7A9EA/"}],booking:"https://www.pinnket.com/events/9863A69F-2657-43F3-812C-2583CEB7A9EA/",verify:"verified",base:390});
+  add({slug:"quonnect-market-day-back-to-school",added:"2026-12-23",title:"Quonnect Market Day: Back to School Edition",cat:"family",tags:["market","shopping","music","food"],
+    start:"2027-01-29T10:00",end:"2027-01-30T22:00",venue:"Centenary Park, Kampala",city:"Kampala",price:{"free":true,"note":"Free entry."},organizer:"Quonnect",
+    desc:"Two days of shopping, music, karaoke, gaming, food and DJs at Centenary Park, near Hotel Africana.",
+    sources:[{"name":"evento.ug","url":"https://evento.ug/event/64472664/quonnect-market-day-back-school-edition/"}],booking:"https://evento.ug/event/64472664/quonnect-market-day-back-school-edition/",verify:"verified",base:210});
 
   /* ---------- Recently completed (kept online with status, for Aftermovie galleries) ---------- */
   add({slug:"nyege-nyege-2026",title:"Nyege Nyege 2026: Wakaliwood Edition",cat:"festivals",tags:["electronic","festival","music","nile"],
@@ -477,9 +750,12 @@ window.EVENTLY_VENUES = {
     {id:"jinja",name:"Jinja",lat:0.4244,lng:33.2042},
     {id:"mbarara",name:"Mbarara",lat:-0.6072,lng:30.6545},
     {id:"gulu",name:"Gulu",lat:2.7724,lng:32.2881},
-    {id:"kisoro",name:"Kisoro",lat:-1.2850,lng:29.6850}
+    {id:"kisoro",name:"Kisoro",lat:-1.2850,lng:29.6850},
+    {id:"kabale",name:"Kabale",lat:-1.2486,lng:29.9899},
+    {id:"fort-portal",name:"Fort Portal",lat:0.6710,lng:30.2750},
+    {id:"soroti",name:"Soroti",lat:1.7146,lng:33.6111}
   ];
 })();
 
-// Real event posters (organizer artwork collected from public listings, 2026-11-26, updated 2026-12-06). Admin/organizer uploads override these.
-window.EVENTLY_POSTERS = new Set(["30-years-le-chateau-brunch", "4th-floor-intimate-experience", "african-theme-night-mestil", "afro-netion-wave-edition", "afrolatin-fridays-noors", "alur-cultural-festival-12th-edition", "annual-tourism-gala-2026", "ballers-party-guvnor", "bandali-day-one-street-one-night", "batwa-run-2026", "bien-alusa-continua-album-watch-party", "blankets-and-wine-kampala-december-2026", "blu3-up-close-christmas-together", "boozy-brunch-thrones", "braka-land-east-africa-2026", "buss-a-whine-soundclash-2026", "champion-bwoy-tour-bweyale", "christmas-eve-dinner-sheraton", "comedy-night-dr-hilary-okello", "diaspora-family-fun-day-2026", "el-nivel-rock-night", "excessive-fashion-for-amputees", "fancy-at-7-nyama-edition", "flava-meats-vibez-2026", "flower-show-native-plants-national-theatre", "frencha-nezza-the-journey-concert", "friends-of-mardrat-and-chiko-2026", "future-imaginations-festival", "garden-pop-out-kigali-takeover", "giving-season-market-wend-africa", "grand-christmas-lunch-kabira", "great-maro-concert", "gwokya-bbiri-stage-play", "hot-buttered-soul-rnb", "jack-daniels-off-the-record-karole-kasita", "jaguza-hiphop-xenson", "karakta-africa-2026-rebirth", "kidwyne-made-in-vegas", "king-saha-live-tales-lounge", "konshens-live-in-kampala-2026", "le-botti-ladies-night", "love-fest-2nd-edition", "luseke-nyam-nyam-juliana-code-base", "mad-club-opening-focalistic", "mad-club-opening-joshua-baraka-etania", "maleek-berry-bantu-vibes-kampala-2027", "mariam-ndagire-live-in-concert-2026", "market-by-motiv-3rd-edition", "melanin-soul-rnb-blackroots", "mezo-big-brunch-tropical", "millennials-picnic-2026", "new-years-eve-gala-mestil", "nina-roz-live-in-concert", "old-school-rnb-and-friends", "old-school-rnb-brunch-mezo-noir", "onomo-arts-experience-vol-6", "organised-chaos-november-2026", "pare-pare-rave-2026-uncle-waffles", "rachel-magoola-60-still-shining", "rhythm-and-soul-thursdays-spice-diana", "roast-and-rhyme-10", "rolex-festival-2026", "royal-night-national-theatre", "rugby-uganda-cup-finals-2026", "slick-stuart-roja-live-mbarara", "sonic-soiree-bebe-cool-unplugged", "spinny-and-friends-festival-2026", "supa-star-hours-thrones", "tbr-trap-boiler-room-pop-up-rave-vol-3", "the-pest-motion-aura-lounge", "timeless-xperience-7th-edition", "tugende-mu-kikadde-2026", "unlimited-jose-chameleone-live-2026", "villa-good-vibes-friday", "wine-tasting-journey-through-the-vines-4", "woodshed-thanksgiving-dinner", "world-aids-day-concert-lugogo-2026"]);
+// Real event posters (organizer artwork collected from public listings, 2026-11-26, updated 2026-12-23). Admin/organizer uploads override these.
+window.EVENTLY_POSTERS = new Set(["delirio-wednesday-nandy-sheebah", "comedy-store-awards-2026", "strictly-nyigos-mbarara", "winnie-nwagi-christmas-eve-tales", "blu-cloud-christmas-eve", "christmas-kiromo-le-jouri-jinja", "nomad-xmas-eve-chelsea-sloan", "velvet-and-vinyl-christmas-eve", "christmas-unwrapped-paradise-island", "christmas-eve-dinner-mestil", "christmas-eve-buffet-kabira", "christmas-eve-carols-entebbe-forest-lodge", "strings-and-beats-2nd-edition-ray-g", "piato-christmas-live-jazz", "villa-christmas-day-slick-stuart", "afrigo-band-christmas-guvnor", "brunch-with-santa-four-points", "christmas-lunch-hotel-africana", "fairway-christmas-brunch", "christmas-at-speke-resort", "christmas-day-dinner-mestil", "soroti-brunchill-rnb-edition", "gospel-boxing-day-groove", "tutahe-festival-2026-kabale", "afro-nile-festival-2026", "villa-boxing-day-lydia-jazmine", "abeeka-band-boxing-day-jinja", "boxing-day-bubbly-brunch-speke", "boxing-day-brunch-mestil", "boxing-day-sheraton", "royal-boxing-day-bugolobi", "grdn-daycation-silo-15", "chameleone-tribute-jinja-le-jouri", "detty-december-compozers-1420", "midnight-east-silo-15", "villa-new-year-elijah-kitaka", "50-years-of-greatness-mesach-semakula", "the-countdown-black-panther", "new-years-eve-rooftop-aldea", "nye-grand-bonanza-la-cabana", "champagne-deluxe-nye-le-chateau", "stonehaven-bottomless-brunch-nye", "nye-bbq-countdown-athena", "nye-mongolian-night-kabira", "new-years-bbq-silver-springs", "fireworks-fiesta-nyaika-fort-portal", "new-years-brunch-mestil", "kids-camping-adventure-lake-victoria", "after-10-stars-of-spice-diana", "omulangira-ndawusi-35-years", "unplugged-conversations-irene-ntale", "quonnect-market-day-back-to-school", "countdown-nye-kampala-marriott", "30-years-le-chateau-brunch", "4th-floor-intimate-experience", "african-theme-night-mestil", "afro-netion-wave-edition", "afrolatin-fridays-noors", "alur-cultural-festival-12th-edition", "annual-tourism-gala-2026", "ballers-party-guvnor", "bandali-day-one-street-one-night", "batwa-run-2026", "bien-alusa-continua-album-watch-party", "blankets-and-wine-kampala-december-2026", "blu3-up-close-christmas-together", "boozy-brunch-thrones", "braka-land-east-africa-2026", "buss-a-whine-soundclash-2026", "champion-bwoy-tour-bweyale", "christmas-eve-dinner-sheraton", "comedy-night-dr-hilary-okello", "diaspora-family-fun-day-2026", "el-nivel-rock-night", "excessive-fashion-for-amputees", "fancy-at-7-nyama-edition", "flava-meats-vibez-2026", "flower-show-native-plants-national-theatre", "frencha-nezza-the-journey-concert", "friends-of-mardrat-and-chiko-2026", "future-imaginations-festival", "garden-pop-out-kigali-takeover", "giving-season-market-wend-africa", "grand-christmas-lunch-kabira", "great-maro-concert", "gwokya-bbiri-stage-play", "hot-buttered-soul-rnb", "jack-daniels-off-the-record-karole-kasita", "jaguza-hiphop-xenson", "karakta-africa-2026-rebirth", "kidwyne-made-in-vegas", "king-saha-live-tales-lounge", "konshens-live-in-kampala-2026", "le-botti-ladies-night", "love-fest-2nd-edition", "luseke-nyam-nyam-juliana-code-base", "mad-club-opening-focalistic", "mad-club-opening-joshua-baraka-etania", "maleek-berry-bantu-vibes-kampala-2027", "mariam-ndagire-live-in-concert-2026", "market-by-motiv-3rd-edition", "melanin-soul-rnb-blackroots", "mezo-big-brunch-tropical", "millennials-picnic-2026", "new-years-eve-gala-mestil", "nina-roz-live-in-concert", "old-school-rnb-and-friends", "old-school-rnb-brunch-mezo-noir", "onomo-arts-experience-vol-6", "organised-chaos-november-2026", "pare-pare-rave-2026-uncle-waffles", "rachel-magoola-60-still-shining", "rhythm-and-soul-thursdays-spice-diana", "roast-and-rhyme-10", "rolex-festival-2026", "royal-night-national-theatre", "rugby-uganda-cup-finals-2026", "slick-stuart-roja-live-mbarara", "sonic-soiree-bebe-cool-unplugged", "spinny-and-friends-festival-2026", "supa-star-hours-thrones", "tbr-trap-boiler-room-pop-up-rave-vol-3", "the-pest-motion-aura-lounge", "timeless-xperience-7th-edition", "tugende-mu-kikadde-2026", "unlimited-jose-chameleone-live-2026", "villa-good-vibes-friday", "wine-tasting-journey-through-the-vines-4", "woodshed-thanksgiving-dinner", "world-aids-day-concert-lugogo-2026"]);
