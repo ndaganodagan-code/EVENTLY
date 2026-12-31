@@ -83,6 +83,7 @@ R.myTables = async function(box){
 let current="", editing=null;
 R.manageTables = async function(body, events, admin){
   if(!E.cloud()){ body.innerHTML=E.empty("Table bookings need a connection","Reconnect to the internet and reload this page."); return; }
+  if(!T().ready){ body.innerHTML=E.empty("Table booking is switched off for now","Table deposits will be back once online payments are set up."); return; }
   const open=events.filter(e=>!e.isRecurring && e.verify!=="demo").sort((a,b)=>E.isActive(b)-E.isActive(a) || a.startD-b.startD);
   if(!open.length){ body.innerHTML=E.empty("No published events yet","Once an event is approved you can add tables that people reserve with a deposit."); return; }
   const slug=current=open.some(e=>e.slug===current)?current:open[0].slug;
