@@ -130,7 +130,7 @@ R.header = function(){
   R.adminLink(); E.updateBell();
 };
 // Admins get a shortcut to the dashboard with the number of events waiting for approval.
-R.pendingCount = ()=>S.submissions.filter(s=>s.state==="pending").length;
+R.pendingCount = ()=>S.submissions.filter(s=>s.state==="pending"||(s.edit&&s.edit.state==="pending")).length;
 R.adminLink = function(){
   const u=E.me(), n=R.pendingCount(), slot=$("#adminSlot");
   slot.innerHTML = u&&u.role==="admin" ? `<a class="icon-btn admin-link" href="#admin" aria-label="Admin dashboard${n?`, ${n} waiting for approval`:""}" title="Admin dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>${n?`<span class="badge-dot">${n}</span>`:""}</a>` : "";
