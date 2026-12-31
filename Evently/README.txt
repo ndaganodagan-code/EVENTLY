@@ -12,6 +12,8 @@ What's in here
   core.js               shared logic (dates, countdowns, posters, storage)
   pages1.js             home, discover, event pages, weekend, trending
   pages2.js             near me, deals, sign-in, my events, gallery, poster maker
+  app.js, sw.js         installable app: install button, offline copy, app tab bar
+  manifest.webmanifest  app name, icon and colours (icons\ has the app icons)
   pages3.js             organizer dashboard, admin, about/contact/help pages
   posters\              real event posters (one per event, named by event)
   logo-*.png, favicon   logo files used on the site

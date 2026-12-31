@@ -519,6 +519,7 @@ function partyNameModal(){
 /* ---------- Start ---------- */
 C.init = async function(){
   if (!window.firebase || !firebase.firestore || !firebase.auth) return;
+  if (navigator.onLine === false) return;   // no connection: show the saved events at once instead of waiting for a timeout
   try {
     firebase.initializeApp(CONFIG); db = firebase.firestore(); auth = firebase.auth();
     if (window.EVENTLY_EMULATOR) { db.useEmulator("127.0.0.1", 8080); auth.useEmulator("http://127.0.0.1:9099", {disableWarnings:true}); }
