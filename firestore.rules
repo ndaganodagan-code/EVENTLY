@@ -172,6 +172,29 @@ service cloud.firestore {
       allow create: if isAdmin() && request.resource.data.actor == request.auth.uid;
     }
 
+    // ---------- Emails and app notifications ----------
+    // One per phone or browser that turned notifications on, with or without an account. The id is a hash of its secret address, so only that device knows it.
+    match /push_subs/{id} {
+      allow create, update: if request.resource.data.keys().hasOnly(['endpoint','p256dh','auth','uid','created_at']) && text(request.resource.data.endpoint, 1000)
+        && id == hashing.sha256(request.resource.data.endpoint).toHexString().lower()
+        && request.resource.data.endpoint.matches('^https://(fcm[.]googleapis[.]com|([a-z0-9-]+[.])*push[.]apple[.]com|([a-z0-9-]+[.])*push[.]services[.]mozilla[.]com|([a-z0-9-]+[.])*notify[.]windows[.]com)/.*$')
+        && request.resource.data.p256dh.matches('^[A-Za-z0-9_-]{87}$') && request.resource.data.auth.matches('^[A-Za-z0-9_-]{22}$')
+        && request.resource.data.created_at == request.time && request.resource.data.uid == (request.auth == null ? null : request.auth.uid);
+      allow read: if isAdmin();
+      allow delete: if true;
+    }
+    // Written from the unsubscribe link in emails. The id is a code only that email holds.
+    match /email_optouts/{id} {
+      allow create, update: if id.matches('^[0-9a-f]{64}$') && request.resource.data.keys().hasOnly(['created_at']) && request.resource.data.created_at == request.time;
+      allow read: if isAdmin();
+    }
+    match /messages/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == request.auth.uid && request.resource.data.created_at == request.time;
+      allow update: if isAdmin() && changed().hasOnly(['status','sent','failed','error']);
+    }
+    match /settings/{id} { allow read, write: if isAdmin(); }
+
     // ---------- Tables and deposits ----------
     function runsEvent(slug) { return active() && (isAdmin() || get(path('events', slug)).data.submitted_by == request.auth.uid); }
     match /event_tables/{id} {

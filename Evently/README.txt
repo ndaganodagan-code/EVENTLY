@@ -13,6 +13,7 @@ What's in here
   pages1.js             home, discover, event pages, weekend, trending
   pages2.js             near me, deals, sign-in, my events, gallery, poster maker
   app.js, sw.js         installable app: install button, offline copy, app tab bar
+  messages.js           admin page for emails and notifications, and the offer to turn them on
   manifest.webmanifest  app name, icon and colours (icons\ has the app icons)
   pages3.js             organizer dashboard, admin, about/contact/help pages
   posters\              real event posters (one per event, named by event)
