@@ -42,7 +42,7 @@ R.organizers = function(app){
       <div class="grid section">${[["Submit in minutes","Name, date, venue, poster and your booking link. Our moderators approve listings, usually the same day."],["Share everywhere","One-tap WhatsApp sharing and ready-made posters for Instagram, WhatsApp Status and Facebook, each with a QR code."],["See what's working","Views, unique visitors, shares, saves and attendance interest, with traffic sources and date filters."],["Keep it accurate","Change dates, swap posters, or cancel. People who saved your event are notified automatically."]].map(([h,p])=>`<div class="panel"><h3>${h}</h3><p class="small muted">${p}</p></div>`).join("")}</div></div>`;
     $("#oReg").onclick=()=>R.authModal("register","Create an account to submit events."); $("#oLog").onclick=()=>R.authModal("login"); return; }
   const mine=S.submissions.filter(s=>s.owner===u.id);
-  const tabs=[["overview","Analytics"],["create","Create event"],["manage","My events",mine.length],["tables","Table bookings"],["media","Aftermovie uploads"]];
+  const tabs=[["overview","Analytics"],["create","Add event"],["manage","My events",mine.length],["tables","Table bookings"],["media","Aftermovie uploads"]];
   app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">Organizer dashboard</span><h1 style="font-size:clamp(2rem,4.5vw,3rem)">${esc(u.name)}</h1></div>
     <div class="dash section" style="padding-top:20px"><nav class="side" aria-label="Organizer sections">${tabs.map(([k,l,c])=>`<button data-ot="${k}" aria-current="${R.orgTab===k}">${l}${c!=null?`<span class="ct">${c}</span>`:""}</button>`).join("")}</nav><div id="orgBody" style="min-width:0;display:grid;gap:20px"></div></div></div>`;
   app.onclick=e=>{ const t=e.target.closest("[data-ot]"); if(t){ R.orgTab=t.dataset.ot; R.orgEdit=null; R.organizers(app); } };
@@ -51,7 +51,7 @@ R.organizers = function(app){
 };
 function orgOverview(body,u,mine){
   const pub=mine.filter(s=>s.state==="published");
-  if(!pub.length){ body.innerHTML=E.empty("No published events yet","Analytics start once an event is approved and people start viewing it. Submit your first event to get going.",`<button class="btn btn-primary" data-ot="create">Create an event</button>`); return; }
+  if(!pub.length){ body.innerHTML=E.empty("No published events yet","Analytics start once an event is approved and people start viewing it. Submit your first event to get going.",`<button class="btn btn-primary" data-ot="create">Add an event</button>`); return; }
   const sel=R.orgEvent && pub.find(s=>s.slug===R.orgEvent) ? [R.orgEvent] : pub.map(s=>s.slug);
   const since=Date.now()-R.orgRange*E.DAY;
   let views=[],shares=[],saves=0,interested=0,going=0;
@@ -75,7 +75,8 @@ function orgForm(body,u,mine,editSlug){
   const s = editSlug ? S.submissions.find(x=>x.slug===editSlug) : (R.orgDraft||null);
   const v=k=>esc(s&&s[k]!=null?s[k]:"");
   const locs=Object.keys(window.EVENTLY_VENUES).filter(n=>!/demo|to be announced/i.test(n)).sort();
-  body.innerHTML=`<form class="panel" id="evF" novalidate><h3>${editSlug?"Edit event":"Create an event"}</h3>
+  body.innerHTML=`<form class="panel" id="evF" novalidate><h3>${editSlug?"Edit event":"Add an event"}</h3>
+    ${editSlug?"":`<p class="small muted">It's free. An Evently admin checks every new event before it shows on the site.</p>`}
     ${editSlug&&s.state==="published"?`<p class="notice">${I.info}<span>Changes to a published event go live straight away. People who saved it are told about date or venue changes.</span></p>`:""}
     ${s&&s.feedback?`<p class="notice">${I.info}<span><b>Moderator feedback:</b> ${esc(s.feedback)}</span></p>`:""}
     <div class="form-grid">
@@ -90,7 +91,11 @@ function orgForm(body,u,mine,editSlug){
      <div class="field"><label for="fA">Artists or lineup</label><input class="input" id="fA" placeholder="Comma separated" value="${s?esc((s.artists||[]).join(", ")):""}"></div>
      <div class="field"><label for="fTags">Tags</label><input class="input" id="fTags" placeholder="afrobeats, bar night" value="${s?esc((s.tags||[]).join(", ")):""}"></div>
      <div class="field"><span class="small" style="font-weight:600">Entry</span><div class="seg" role="group"><button type="button" data-pt="free" aria-pressed="${!!(s&&s.price&&s.price.free)}">Free</button><button type="button" data-pt="paid" aria-pressed="${!(s&&s.price&&s.price.free)}">Paid</button></div></div>
-     <div class="field" id="priceF"><label for="fP">Starting price (UGX, information only)</label><input class="input" id="fP" inputmode="numeric" value="${s&&s.price&&s.price.from?s.price.from:""}"></div>
+     <div class="price-box full" id="priceF"><div><b class="small">Ticket prices</b><p class="tiny muted">One line for each type, such as Ordinary, VIP or Early bird. Shown for information, people don't pay on Evently.</p></div>
+       <div class="price-rows" id="tkRows"></div><button type="button" class="btn btn-ghost btn-sm" data-addrow="tickets" style="justify-self:start">Add another ticket type</button></div>
+     <div class="price-box full"><label class="check"><input type="checkbox" id="fHasT"> This event has tables people can reserve</label>
+       <div id="tableF" style="display:grid;gap:10px"><p class="tiny muted">For bars, lounges and clubs. Add each kind of table with its price. Guests reserve through your public contact, so fill that in below.</p>
+       <div class="price-rows" id="tbRows"></div><button type="button" class="btn btn-ghost btn-sm" data-addrow="tables" style="justify-self:start">Add another table</button></div></div>
      <div class="field"><label for="fB">Official booking link</label><input class="input" id="fB" type="url" placeholder="https://" value="${v("booking")}"></div>
      <div class="field"><label for="fTk">Online ticket link (optional)</label><input class="input" id="fTk" type="url" placeholder="https:// your ticket seller page" value="${s&&s.tickets?esc(s.tickets.url):""}"></div>
      <div class="field"><label for="fW">Event website</label><input class="input" id="fW" type="url" placeholder="https://" value="${v("website")}"></div>
@@ -106,6 +111,29 @@ function orgForm(body,u,mine,editSlug){
     <div class="err" id="fErr" role="alert"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="submit">${editSlug&&s.state==="published"?"Save changes":"Submit for approval"}</button>${editSlug?`<button type="button" class="btn btn-ghost" data-act="cancel-edit">Cancel</button>`:""}</div>
   </form>`;
+  // Ticket and table price lines
+  const LIMIT={tickets:8,tables:10}, box={tickets:$("#tkRows"),tables:$("#tbRows")};
+  const addRow=(k,r={})=>{ const t=k==="tables", d=document.createElement("div"); d.className="price-row"+(t?" with-seats":"");
+    d.innerHTML=`<input class="input" data-k="name" maxlength="40" aria-label="${t?"Table name":"Ticket type"}" placeholder="${t?"e.g. VIP table":"e.g. Ordinary"}" value="${esc(r.name||"")}">${t?`<input class="input" data-k="seats" inputmode="numeric" maxlength="3" aria-label="Seats" placeholder="Seats" value="${esc(r.seats||"")}">`:""}<input class="input" data-k="price" inputmode="numeric" maxlength="13" aria-label="Price in UGX" placeholder="Price, UGX" value="${esc(r.price?Number(r.price).toLocaleString("en-US"):"")}"><button type="button" class="icon-btn" data-delrow aria-label="Remove this line">${I.x}</button>`;
+    box[k].appendChild(d); limit(k); return d; };
+  const limit=k=>{ body.querySelector(`[data-addrow=${k}]`).hidden=box[k].children.length>=LIMIT[k]; };
+  const num=x=>/^[\d,.\s]+$/.test(x)?+x.replace(/\.00?$/,"").replace(/[^\d]/g,""):0;
+  const readRows=(k,problems)=>{ const out=[], t=k==="tables";
+    [...box[k].children].forEach(d=>{ const g=n=>{ const i=d.querySelector(`[data-k=${n}]`); return i?i.value.trim():""; }, name=g("name"), price=g("price"), seats=g("seats"); if(!name&&!price&&!seats) return;
+      const label=name||(t?"your table":"your ticket"), p=num(price), n=num(seats);
+      if(t&&!name) problems.push("Name each table, for example VIP table.");
+      if(p<500||p>1e8) problems.push(`Enter the price of ${label} in UGX, at least 500.`);
+      if(t&&(n<1||n>100)) problems.push(`Enter how many people ${label} seats, from 1 to 100.`);
+      out.push(t?{name,seats:n,price:p}:{name:name||"Entry",price:p}); }); return out; };
+  const had=k=>E.priceRows(s,k); const oldTk=had("tickets").length?had("tickets"):s&&s.price&&s.price.from?[{name:"Entry",price:s.price.from}]:[{}];
+  oldTk.forEach(r=>addRow("tickets",r)); (had("tables").length?had("tables"):[{}]).forEach(r=>addRow("tables",r));
+  const hasT=$("#fHasT"), showT=on=>{ hasT.checked=on; $("#tableF").hidden=!on; };
+  let tSet=!!editSlug; showT(had("tables").length>0 || (!editSlug && $("#fC").value==="nightlife"));
+  hasT.onchange=()=>{ tSet=true; showT(hasT.checked); };
+  $("#fC").onchange=e=>{ if(!tSet) showT(e.target.value==="nightlife"); };
+  $("#evF").onclick=e=>{ const a=e.target.closest("[data-addrow]"), x=e.target.closest("[data-delrow]");
+    if(a) addRow(a.dataset.addrow).querySelector("input").focus();
+    if(x){ const d=x.closest(".price-row"), k=d.classList.contains("with-seats")?"tables":"tickets"; d.remove(); if(!box[k].children.length) addRow(k); limit(k); } };
   let paid=!(s&&s.price&&s.price.free); const pf=$("#priceF"); pf.hidden=!paid;
   body.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{ paid=b.dataset.pt==="paid"; body.querySelectorAll("[data-pt]").forEach(x=>x.setAttribute("aria-pressed",x===b)); pf.hidden=!paid; });
   const ce=body.querySelector("[data-act=cancel-edit]"); if(ce) ce.onclick=()=>{ R.orgTab="manage"; R.render(); };
@@ -120,7 +148,9 @@ function orgForm(body,u,mine,editSlug){
     if(d.length<40) problems.push("Write a description of at least 40 characters.");
     const tk=$("#fTk").value.trim();
     [[tk,"ticket link"],[bk,"booking link"],[ws,"website"],[vu,"video link"]].forEach(([x,l])=>{ if(x && !/^https:\/\/[^\s]+\.[^\s]+/.test(x)) problems.push(`The ${l} must start with https://`); });
-    const price=paid?(+$("#fP").value.replace(/[^\d]/g,"")||0):0; if(paid && $("#fP").value && !price) problems.push("Enter the price as a number.");
+    const tix=paid?readRows("tickets",problems):[], tbl=hasT.checked?readRows("tables",problems):[];
+    if(tbl.length && !$("#fCt").value.trim()) problems.push("Add a public contact so guests can reserve a table.");
+    const price=paid?(tix.length?{from:Math.min(...tix.map(r=>r.price)),tickets:tix}:{note:"Paid entry. Price not stated."}):{free:true}; if(tbl.length) price.tables=tbl;
     if(/(.)\1{9,}/.test(t+d) || (d.match(/https?:\/\//g)||[]).length>3) problems.push("This looks like spam. Remove repeated characters or extra links.");
     if(!editSlug){ const recent=S.submissions.filter(x=>x.owner===u.id && Date.now()-x.created<3600e3).length; if(recent>=5) problems.push("You've submitted 5 events in the last hour. Please wait before submitting more."); }
     if(problems.length){ err.innerHTML=problems.map(esc).join("<br>"); return; }
@@ -132,17 +162,17 @@ function orgForm(body,u,mine,editSlug){
       const vf=$("#fVid").files[0]; if(vf){ if(!/^video\/(mp4|webm)$/.test(vf.type)) throw new Error("Use an MP4 or WebM video."); if(vf.size>25e6) throw new Error("The video is over 25 MB."); (rec.videoIds||[]).forEach(E.delBlob); rec.videoIds=[E.putBlob(vf)]; }
     }catch(x){ err.textContent=x.message; return; }
     Object.assign(rec,{title:t,cat:$("#fC").value,organizer:$("#fOrg").value.trim()||u.name,start:st,end:en||"",venue:ven,city:$("#fCity").value.trim()||"Kampala",desc:d,artists:$("#fA").value.split(",").map(x=>x.trim()).filter(Boolean),tags:$("#fTags").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),
-      price:paid?(price?{from:price}:{note:"Paid entry. Price not stated."}):{free:true},booking:bk,tickets:tk?{url:tk}:null,website:ws,videoUrl:vu,contact:$("#fCt").value.trim(),community:$("#fCom").checked,
+      price,booking:bk,tickets:tk?{url:tk}:null,website:ws,videoUrl:vu,contact:$("#fCt").value.trim(),community:$("#fCom").checked,
       deal:$("#fDk").value&&$("#fDt").value.trim()?{kind:$("#fDk").value,title:$("#fDt").value.trim(),desc:$("#fDd").value.trim(),until:$("#fDu").value||st}:null});
-    if(!rec.slug){ let base=slugify(t)||"event"; let sl=base,i=2; while(E.bySlug(sl)||S.submissions.some(x=>x.slug===sl)) sl=base+"-"+(i++); rec.slug=sl; S.submissions.unshift(rec); E.audit("Submitted event",rec.title); }
+    if(!rec.slug){ let base=slugify(t)||"event"; if(E.cloud()&&u.role!=="admin") base+="-"+Math.random().toString(36).slice(2,6); /* other people's waiting events can't be seen, so the address is made unique */ let sl=base,i=2; while(E.bySlug(sl)||S.submissions.some(x=>x.slug===sl)) sl=base+"-"+(i++); rec.slug=sl; S.submissions.unshift(rec); E.audit("Submitted event",rec.title); }
     else if(rec.state==="rejected"){ rec.state="pending"; rec.feedback=""; }
     if(before && rec.state==="published" && (before.start!==rec.start || before.venue!==rec.venue)){ E.usersFollowing(rec.slug).forEach(x=>E.notify(x.id,`${rec.title} has changed: now ${E.fDate(E.parseLocal(rec.start))}, ${E.fTime(E.parseLocal(rec.start))} at ${rec.venue}.`,"#event-"+rec.slug,"changes")); }
-    R.orgDraft=null; E.invalidate(); E.persist(); E.toast(editSlug&&rec.state==="published"?"Changes saved":"Submitted. A moderator will review it shortly."); R.orgTab="manage"; R.render();
+    R.orgDraft=null; E.invalidate(); E.persist(); E.toast(editSlug&&rec.state==="published"?"Changes saved":"Submitted. An admin will check it before it goes live."); R.orgTab="manage"; R.render();
   };
 }
 function orgManage(body,u,mine){
   if(R.orgEdit){ orgForm(body,u,mine,R.orgEdit); return; }
-  if(!mine.length){ body.innerHTML=E.empty("You haven't submitted any events","Create your first listing. It's free.",`<button class="btn btn-primary" data-ot="create">Create an event</button>`); return; }
+  if(!mine.length){ body.innerHTML=E.empty("You haven't submitted any events","Create your first listing. It's free.",`<button class="btn btn-primary" data-ot="create">Add an event</button>`); return; }
   const groups=[["published","Published"],["pending","Waiting for approval"],["rejected","Not approved"]];
   body.innerHTML=groups.map(([k,l])=>{ const list=mine.filter(s=>s.state===k); if(!list.length) return ""; return `<section style="display:grid;gap:10px"><h3>${l} (${list.length})</h3><div class="table-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr><td><b>${esc(s.title)}</b>${s.feedback?`<div class="small" style="color:var(--bad)">Feedback: ${esc(s.feedback)}</div>`:""}</td><td class="mono small">${esc(E.fDate(E.parseLocal(s.start)))}</td><td><span class="pill ${s.evStatus==="cancelled"?"cancelled":k}">${s.evStatus==="cancelled"?"Cancelled":s.evStatus==="postponed"?"Postponed":l}</span></td><td><div class="row-actions">
      ${k==="published"?`<a class="btn btn-ghost btn-sm" href="#event-${s.slug}">View</a><a class="btn btn-ghost btn-sm" href="#poster-${s.slug}">Poster</a>`:""}
@@ -175,6 +205,7 @@ R.admin = function(app){
   const u=E.me();
   if(!u || u.role!=="admin"){ app.innerHTML=`<div class="wrap section">${E.empty("Administrators only","Sign in with an administrator account to moderate events, users and media.",u?`<a class="btn btn-primary" href="#account">Open account settings</a>`:`<button class="btn btn-primary" id="aLog">Log in</button>`)}</div>`; const b=$("#aLog"); if(b) b.onclick=()=>R.authModal("login","Sign in with an administrator account."); return; }
   const pending=S.submissions.filter(s=>s.state==="pending"), reports=S.reports.filter(r=>r.state==="open"), media=S.media.filter(m=>m.status==="pending");
+  R.adminLink();
   const tabs=[["queue","Approval queue",pending.length],["events","Events"],["tables","Table bookings"],["cats","Categories"],["orgs","Organizers"],["users","Users",S.users.length],["reports","Reports and messages",reports.length],["media","Media moderation",media.length],["featured","Featured and trending"],["analytics","Site analytics"],["seo","Search engine files"],["audit","Audit log"]];
   app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">Administrator</span><h1 style="font-size:clamp(2rem,4.5vw,3rem)">Evently admin</h1></div>
    <div class="dash section" style="padding-top:20px"><nav class="side" aria-label="Admin sections">${tabs.map(([k,l,c])=>`<button data-at="${k}" aria-current="${R.adminTab===k}">${l}${c!=null?`<span class="ct">${c}</span>`:""}</button>`).join("")}</nav><div id="admBody" style="min-width:0;display:grid;gap:16px"></div></div></div>`;
@@ -185,9 +216,11 @@ R.admin = function(app){
 function admQueue(body,redo){
   const list=S.submissions.filter(s=>s.state==="pending");
   if(!list.length){ body.innerHTML=E.empty("The queue is clear","New event submissions from organizers appear here for review."); return; }
-  body.innerHTML=list.map(s=>{ const ev=E.allEvents({includeRemoved:true}).find(x=>x.slug===s.slug) || Object.assign(E.events()[0]?{}:{}, {slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start)}); return `<div class="panel" style="grid-template-columns:110px 1fr;gap:16px"><div class="poster" style="aspect-ratio:4/5;border-radius:10px">${s.posterId&&E.mediaURL(s.posterId)?`<img src="${E.mediaURL(s.posterId)}" alt="">`:E.posterSVG({slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start),area:s.city},{text:false})}</div>
+  body.innerHTML=list.map(s=>{ const ev=E.allEvents({includeRemoved:true}).find(x=>x.slug===s.slug) || Object.assign(E.events()[0]?{}:{}, {slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start)}); return `<div class="panel" style="grid-template-columns:110px 1fr;gap:16px"><div class="poster" style="aspect-ratio:4/5;border-radius:10px">${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl?`<img src="${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl}" alt="Poster for ${esc(s.title)}">`:E.posterSVG({slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start),area:s.city},{text:false})}</div>
     <div style="display:grid;gap:6px;min-width:0"><b>${esc(s.title)}</b><span class="small muted">${esc(E.catName(s.cat))} · ${esc(E.fDateLong(E.parseLocal(s.start)))} ${esc(E.fTime(E.parseLocal(s.start)))} · ${esc(s.venue)}, ${esc(s.city)}</span><p class="small">${esc(s.desc)}</p>
-    <span class="small">Organizer: ${esc(s.organizer)} · Contact: ${esc(s.contact||"none")} · ${esc(s.price&&s.price.free?"Free":s.price&&s.price.from?E.ugx(s.price.from):"Price not stated")}</span>${E.safeUrl(s.booking)?`<a class="link small" target="_blank" rel="noopener" href="${E.safeUrl(s.booking)}">Booking link</a>`:""}
+    <span class="small">Organizer: ${esc(s.organizer)} · Contact: ${esc(s.contact||"none")} · ${esc(E.priceText(s))}</span>
+    ${[["tickets","Ticket prices"],["tables","Table prices"]].map(([k,l])=>E.priceRows(s,k).length?`<div style="display:grid;gap:6px"><b class="small">${l}</b>${E.priceList(s,k)}</div>`:"").join("")}
+    <div style="display:flex;gap:14px;flex-wrap:wrap">${[[s.tickets&&s.tickets.url,"Ticket link"],[s.booking,"Booking link"],[s.website,"Website"],[s.videoUrl,"Video"]].map(([x,l])=>E.safeUrl(x)?`<a class="link small" target="_blank" rel="noopener" href="${E.safeUrl(x)}">${l}</a>`:"").join("")}</div>
     <textarea class="input" id="fb-${s.slug}" placeholder="Feedback for the organizer (required to reject)" style="min-height:60px"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-approve="${s.slug}">Approve and publish</button><button class="btn btn-danger btn-sm" data-reject="${s.slug}">Reject</button></div></div></div>`; }).join("");
   body.onclick=e=>{ const a=e.target.closest("[data-approve]"); const r=e.target.closest("[data-reject]"); const slug=(a||r||{}).dataset; if(!a&&!r) return; const s=S.submissions.find(x=>x.slug===(a?a.dataset.approve:r.dataset.reject)); const fb=$("#fb-"+s.slug).value.trim();
@@ -337,6 +370,9 @@ R.render = function(){
   else if(h.startsWith("category-")){ navKey="categories"; R.category(app,h.slice(9)); }
   else if(h==="near"){ navKey="near"; R.near(app); }
   else if(h==="deals"){ navKey="deals"; R.deals(app); }
+  else if(h==="add-event"){ navKey="organizers"; R.orgTab="create"; R.orgEdit=null;
+    if(E.me()) history.replaceState(null,"","#organizers"); else setTimeout(()=>{ if(location.hash==="#add-event"&&!E.me()) R.authModal("register","Create a free account or log in to add your event."); },0);
+    R.organizers(app); }
   else if(h==="organizers"){ navKey="organizers"; R.organizers(app); }
   else if(h==="admin") R.admin(app);
   else if(h==="my-events") R.myEvents(app);
@@ -372,7 +408,7 @@ async function boot(){
   $("#bellBtn").onclick=R.notifPanel;
   R.syncTheme();
   $("#themeBtn").onclick=()=>{ const order=["system","light","dark"], n=order[(order.indexOf(R.theme())+1)%3]; R.setTheme(n); E.toast("Theme: "+R.THEMES.find(t=>t[0]===n)[1]); };
-  $("#menuBtn").onclick=()=>{ const d=document.createElement("div"); d.className="drawer"; const u=E.me(); d.innerHTML=`<div class="drawer-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="logo"><img class="logo-icon" src="logo-icon.png" alt="" width="34" height="34"><img class="logo-word wm-dark" src="logo-word-dark.png" alt="evently" height="26"><img class="logo-word wm-light" src="logo-word-white.png" alt="evently" height="26"></span><button class="icon-btn" aria-label="Close menu">${I.x}</button></div>${[["#home","Home"],["#discover","Discover"],["#weekend","This Weekend"],["#radar","Trending"],["#categories","Categories"],["#near","Near me"],["#deals","Deals"],["#organizers","For Organizers"],["#my-events","My Events"],...(u?[["#account","Account"]]:[]),...(u&&u.role==="admin"?[["#admin","Admin"]]:[])].map(([h,l])=>`<a href="${h}">${l}</a>`).join("")}<div class="drawer-theme"><span class="small muted" style="font-weight:600">Theme</span>${R.themeSeg()}</div></div>`; d.addEventListener("click",e=>{ if(e.target===d||e.target.closest(".icon-btn")) d.remove(); }); document.body.appendChild(d); };
+  $("#menuBtn").onclick=()=>{ const d=document.createElement("div"); d.className="drawer"; const u=E.me(); d.innerHTML=`<div class="drawer-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="logo"><img class="logo-icon" src="logo-icon.png" alt="" width="34" height="34"><img class="logo-word wm-dark" src="logo-word-dark.png" alt="evently" height="26"><img class="logo-word wm-light" src="logo-word-white.png" alt="evently" height="26"></span><button class="icon-btn" aria-label="Close menu">${I.x}</button></div>${[["#home","Home"],["#discover","Discover"],["#weekend","This Weekend"],["#radar","Trending"],["#categories","Categories"],["#near","Near me"],["#deals","Deals"],["#add-event","Add event"],["#organizers","For Organizers"],["#my-events","My Events"],...(u?[["#account","Account"]]:[]),...(u&&u.role==="admin"?[["#admin",`Admin${R.pendingCount()?` (${R.pendingCount()} waiting)`:""}`]]:[])].map(([h,l])=>`<a href="${h}">${l}</a>`).join("")}<div class="drawer-theme"><span class="small muted" style="font-weight:600">Theme</span>${R.themeSeg()}</div></div>`; d.addEventListener("click",e=>{ if(e.target===d||e.target.closest(".icon-btn")) d.remove(); }); document.body.appendChild(d); };
   await E.loadAllBlobs();
   if(window.EVCLOUD) await window.EVCLOUD.init();
   R.header(); R._internal=false; R.render();
