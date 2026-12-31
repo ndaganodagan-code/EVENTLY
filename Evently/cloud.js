@@ -1,27 +1,41 @@
-/* Evently cloud: keeps accounts, listings and activity in Supabase.
-   The site still works from data.js and the browser if Supabase can't be reached. */
+/* Evently cloud: keeps accounts, listings and activity in Firebase (Firestore and Firebase Authentication).
+   The site still works from data.js and the browser if Firebase can't be reached. */
 (function(){
 "use strict";
-const URL_ = "https://ejrdseczlavbutmwjvyj.supabase.co";
-const KEY = "sb_publishable_kOOwkq4uQFICK6koWiOgUA_cBLWFne3"; // publishable key: safe in the browser, access is limited by the database rules
+// This is public by design: what each visitor may read or change is decided by firestore.rules.
+const CONFIG = {apiKey:"AIzaSyC824BL3VBcsgYobLemiHRskeJXWQXcEtM", authDomain:"evently-uganda.firebaseapp.com", projectId:"evently-uganda", appId:"1:1034757110321:web:7d8d84f89b4db6c2de3310"};
+// Listings in data.js are the starting point, so a visit only downloads what changed in the database after this moment.
+// Leave it alone: moving it later would bring back listings an admin removed or edited before the new date.
+const ASOF = new Date("2026-12-31T08:00:00Z");
+// Table deposits need the "tableBooking" function, which needs Firebase's Blaze plan. Set to true once it is deployed.
+const TABLES_ON = false;
+const TABLES_URL = "https://africa-south1-evently-uganda.cloudfunctions.net/tableBooking";
 const E = window.EV, S = E.S;
 const C = window.EVCLOUD = { on:false, ready:false };
-let serverFollows = [];
-let sb = null, uid = null, snap = null, loadTime = Date.now(), serverCounts = {}, mineAtLoad = {saved:new Set(), attend:{}}, syncing = false, again = false;
+let serverFollows = [], seen = {};
+let db = null, auth = null, signingUp = false, uid = null, snap = null, loadTime = Date.now(), serverCounts = {}, mineAtLoad = {saved:new Set(), attend:{}}, syncing = false, again = false;
 
 const R = () => window.EVROUTES;
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const toISO = local => local ? E.parseLocal(local).toISOString() : null;
 const toLocal = iso => iso ? E.toLocalInput(new Date(iso)) : "";
-const publicPoster = path => `${URL_}/storage/v1/object/public/posters/${path.split("/").map(encodeURIComponent).join("/")}`;
+const F = () => window.firebase.firestore;
+const stamp = () => F().FieldValue.serverTimestamp(), add = n => F().FieldValue.increment(n);
+const ts = v => v ? F().Timestamp.fromDate(new Date(v)) : null;
+const ms = t => t && t.toMillis ? t.toMillis() : 0;
+const docs = q => q.get().then(s => s.docs.map(d => Object.assign({id:d.id}, d.data())));
+const mark = slug => `${slug}__${uid}`;
+// One member's change to an event's public totals, written in the same batch as the change itself.
+const tally = (batch, slug, d) => { const a = []; Object.entries(d).forEach(([k, n]) => { if (n) a.push(new (F().FieldPath)("c", slug, k), add(n)); });
+  if (a.length) batch.update(db.doc("stats/all"), "last", slug, ...a); };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 const isAdmin = () => { const u = E.me(); return !!(u && u.role === "admin"); };
 
 /* ---------- Rows <-> site records ---------- */
 function seedFromRow(r){
-  const s = {slug:r.slug, title:r.title, cat:r.cat, tags:r.tags||[], artists:r.artists||[], start:toLocal(r.start_at), venue:r.venue, city:r.city,
+  const s = {slug:r.slug, title:r.title, cat:r.cat, tags:r.tags||[], artists:r.artists||[], start:toLocal(r.start_at && r.start_at.toDate()), venue:r.venue, city:r.city,
     price:r.price||{}, organizer:r.organizer, desc:r.description, sources:r.sources||[], verify:r.verify, base:r.base_score, added:r.added};
-  if (r.end_at) s.end = toLocal(r.end_at);
+  if (r.end_at) s.end = toLocal(r.end_at.toDate());
   if (r.time_tbc) s.timeTBC = true;
   if (r.recurring) { try { s.recurring = JSON.parse(r.recurring); } catch(e){} }
   if (r.tickets) s.tickets = r.tickets;
@@ -32,17 +46,18 @@ function seedFromRow(r){
   if (r.featured) s.featured = true;
   if (r.booking) s.booking = r.booking;
   if (r.website) s.website = r.website;
-  if (r.poster_path) { if (r.poster_path.includes("/")) s.posterUrl = publicPoster(r.poster_path); else if (window.EVENTLY_POSTERS) EVENTLY_POSTERS.add(r.slug); }
+  if (r.poster_path && window.EVENTLY_POSTERS) EVENTLY_POSTERS.add(r.slug);
   return s;
 }
 const STATE = {approved:"published", pending:"pending", rejected:"rejected"};
 const REVIEW = {published:"approved", pending:"pending", rejected:"rejected"};
+const posters = {};
 function subFromRow(r){
-  return {slug:r.slug, owner:r.submitted_by, created:Date.parse(r.created_at), state:STATE[r.review]||"pending", feedback:r.review_note||"",
-    title:r.title, cat:r.cat, tags:r.tags||[], artists:r.artists||[], start:toLocal(r.start_at), end:r.end_at?toLocal(r.end_at):"", venue:r.venue, city:r.city,
+  return {slug:r.slug, owner:r.submitted_by, created:ms(r.created_at), state:STATE[r.review]||"pending", feedback:r.review_note||"",
+    title:r.title, cat:r.cat, tags:r.tags||[], artists:r.artists||[], start:toLocal(r.start_at && r.start_at.toDate()), end:r.end_at?toLocal(r.end_at.toDate()):"", venue:r.venue, city:r.city,
     desc:r.description, price:r.price||{}, organizer:r.organizer, booking:r.booking||"", tickets:r.tickets||null, website:r.website||"", videoUrl:r.video_url||"",
     contact:r.contact||"", community:r.community, deal:r.deal||null, evStatus:r.status!=="scheduled"?r.status:null, statusNote:r.status_note||"",
-    posterUrl:r.poster_path?publicPoster(r.poster_path):"", posterPath:r.poster_path||"", promo:[], videoIds:[]};
+    posterUrl:posters[r.slug]||"", posterPath:r.poster_path||"", promo:[], videoIds:[]};
 }
 function rowFromSub(s){
   return {slug:s.slug, title:s.title, cat:s.cat, tags:s.tags||[], artists:s.artists||[], start_at:toISO(s.start), end_at:s.end?toISO(s.end):null,
@@ -54,16 +69,16 @@ function rowFromSub(s){
 }
 function userFromProfile(p){
   return {id:p.id, email:p.email||"", name:p.name||"", city:p.city||"", interests:p.interests||[], publicAttendance:!!p.public_attendance,
-    role:p.role==="admin"?"admin":"user", suspended:!!p.suspended, created:Date.parse(p.created_at), cloud:true};
+    role:p.role==="admin"?"admin":"user", suspended:!!p.suspended, created:ms(p.created_at), cloud:true};
 }
 function notifFromRow(n){
-  return {id:"s"+n.id, t:Date.parse(n.created_at), text:/^New at /.test(n.title)?`${n.title}: ${n.body}`:n.body, link:n.link||"#my-events", read:n.read};
+  return {id:"s"+n.id, t:ms(n.created_at) || Date.now(), text:n.text, link:n.link||"#my-events", read:!!n.read};
 }
 function reportFromRow(r){
-  return {id:"s"+r.id, t:Date.parse(r.created_at), slug:r.event_slug, reason:r.reason, text:r.details||"", type:r.kind==="contact"?"contact":"report", from:r.contact||"", state:r.resolved?"resolved":"open"};
+  return {id:"s"+r.id, t:ms(r.created_at), slug:r.event_slug, reason:r.reason, text:r.details||"", type:r.kind==="contact"?"contact":"report", from:r.contact||"", state:r.resolved?"resolved":"open"};
 }
 
-/* ---------- Snapshot of what is already in Supabase ---------- */
+/* ---------- Snapshot of what is already in Firebase ---------- */
 function takeSnap(){
   const subs = {}; S.submissions.forEach(s => { subs[s.slug] = JSON.stringify(Object.assign(rowFromSub(s), {_poster:s.posterId||""})); });
   const users = {}; S.users.forEach(u => { users[u.id] = JSON.stringify([u.name,u.city,u.interests,u.publicAttendance,u.role,u.suspended]); });
@@ -74,48 +89,120 @@ function takeSnap(){
 }
 
 /* ---------- Pull ---------- */
-async function pullEvents(){
-  const {data, error} = await sb.from("events").select("*").order("start_at");
-  if (error) throw error;
-  const demo = window.EVENTLY_SEED.filter(e => e.verify === "demo");
-  window.EVENTLY_SEED = data.filter(r => !r.submitted_by).map(seedFromRow).concat(demo);
-  S.submissions = data.filter(r => r.submitted_by).map(subFromRow);
-  S.overrides = {}; data.filter(r => r.removed).forEach(r => S.overrides[r.slug] = {removed:true});
-  const deals = await sb.from("deals").select("*");
-  if (!deals.error) window.EVENTLY_DEALS = deals.data.map(d => ({id:d.id, slug:d.event_slug||"", kind:d.kind, title:d.title, desc:d.description, until:toLocal(d.until), untilNote:d.until_note||undefined, source:d.source||undefined, verify:d.verify}))
-    .concat((window.EVENTLY_DEALS||[]).filter(d => d.verify === "demo"));
-  const venues = await sb.from("venues").select("*");
-  if (!venues.error) venues.data.forEach(v => { window.EVENTLY_VENUES[v.name] = {area:v.area, lat:v.lat, lng:v.lng}; });
-  const counts = await sb.rpc("event_counts");
-  if (!counts.error) { serverCounts = {}; counts.data.forEach(c => serverCounts[c.slug] = c); }
+function mergeSubs(rows){
+  const mine = rows.map(subFromRow), have = new Set(mine.map(s => s.slug));
+  S.submissions = S.submissions.filter(s => !have.has(s.slug)).concat(mine);
+  rows.filter(r => r.removed).forEach(r => S.overrides[r.slug] = {removed:true});
 }
+// Organizers' posters are small images kept in the database.
+async function loadPosters(rows){
+  const old = Date.now() - 3*E.DAY;
+  await Promise.all(rows.filter(r => r.poster_path && !posters[r.slug] && ms(r.end_at || r.start_at) > old).map(async r => {
+    try { const d = await db.doc("posters/" + r.slug).get(); if (d.exists) posters[r.slug] = URL.createObjectURL(await (await fetch(d.data().image)).blob()); } catch(e) {} }));
+}
+async function pullEvents(){
+  const ev = db.collection("events").where("review", "==", "approved");
+  const since = c => c.where("updated_at", ">", ASOF);
+  const [changed, subs, deals, venues, stats] = await Promise.all([
+    docs(since(ev.where("house", "==", true))), docs(ev.where("house", "==", false)),
+    docs(since(db.collection("deals"))).catch(() => []), docs(since(db.collection("venues"))).catch(() => []), db.doc("stats/all").get()]);
+  const newer = new Map(changed.map(r => [r.slug, r]));
+  window.EVENTLY_SEED = window.EVENTLY_SEED.filter(e => e.verify === "demo" || (e.start && !newer.has(e.slug))).concat(changed.map(seedFromRow));
+  S.submissions = []; S.overrides = {};
+  changed.filter(r => r.removed).forEach(r => S.overrides[r.slug] = {removed:true});
+  try { await withTimeout(loadPosters(subs), 3000); } catch(e) {}
+  mergeSubs(subs);
+  const dealIds = new Set(deals.map(d => d.id));
+  window.EVENTLY_DEALS = (window.EVENTLY_DEALS||[]).filter(d => !dealIds.has(d.id)).concat(deals.map(d => ({id:d.id, slug:d.event_slug||"", kind:d.kind, title:d.title, desc:d.description,
+    until:d.until ? toLocal(d.until.toDate()) : "", untilNote:d.until_note||undefined, source:d.source||undefined, verify:d.verify})));
+  venues.forEach(v => { window.EVENTLY_VENUES[v.name] = {area:v.area, lat:v.lat, lng:v.lng}; });
+  serverCounts = {}; Object.entries((stats.data()||{}).c||{}).forEach(([slug, c]) => serverCounts[slug] = {views:c.v||0, shares:c.s||0, going:c.g||0, interested:c.i||0, saves:c.f||0});
+}
+const newProfile = o => Object.assign({name:"New member", email:auth.currentUser.email, role:"member", city:"", interests:[], suspended:false, public_attendance:false,
+  prefs:{}, saves:[], follows:[], seen:{}, created_at:stamp()}, o);
 async function pullUser(){
-  const me = await sb.from("profiles").select("*").eq("id", uid).single();
-  if (me.error) throw me.error;
-  if (me.data.suspended) { await sb.auth.signOut(); uid = null; E.toast("This account is suspended. Contact Evently support."); return; }
-  const prof = userFromProfile(me.data);
+  const ref = db.doc("profiles/" + uid);
+  let me = await ref.get();
+  // Google gives us the person's real name, which Evently never shows, so new members are asked for a party name.
+  if (!me.exists) { await ref.set(newProfile({prefs:{needsPartyName:true}})); me = await ref.get(); }
+  const p = Object.assign({id:uid}, me.data());
+  if (p.suspended) { clearUser(uid); uid = null; await auth.signOut(); E.toast("This account is suspended. Contact Evently support."); return; }
+  const prof = userFromProfile(p), admin = prof.role === "admin";
   S.users = [prof]; S.session = uid;
-  S.prefs[uid] = me.data.prefs || {};
-  const [sv, at, fo, no] = await Promise.all([
-    sb.from("saves").select("event_slug").eq("user_id", uid),
-    sb.from("attendance").select("event_slug,kind").eq("user_id", uid),
-    sb.from("follows").select("venue").eq("user_id", uid),
-    sb.from("notifications").select("*").eq("user_id", uid).order("created_at", {ascending:false}).limit(80)]);
-  S.saved[uid] = (sv.data||[]).map(x => x.event_slug);
-  S.attend[uid] = {}; (at.data||[]).forEach(x => S.attend[uid][x.event_slug] = x.kind);
+  S.prefs[uid] = p.prefs || {}; seen = p.seen || {};
+  const [at, no, subs] = await Promise.all([
+    docs(db.collection("attendance").where("uid", "==", uid)),
+    docs(ref.collection("notifications").orderBy("created_at", "desc").limit(80)),
+    docs(admin ? db.collection("events").where("house", "==", false) : db.collection("events").where("submitted_by", "==", uid))]);
+  try { await withTimeout(loadPosters(subs), 3000); } catch(e) {}
+  mergeSubs(subs);
+  S.saved[uid] = p.saves || [];
+  S.attend[uid] = {}; at.forEach(x => S.attend[uid][x.slug] = x.kind);
   // Places followed before signing in are added to the account.
   const guest = S.follows.guest || [];
-  serverFollows = (fo.data||[]).map(x => x.venue);
-  S.follows[uid] = Array.from(new Set((fo.data||[]).map(x => x.venue).concat(guest)));
+  serverFollows = p.follows || [];
+  S.follows[uid] = Array.from(new Set(serverFollows.concat(guest)));
   const local = (S.notifs[uid]||[]).filter(n => !String(n.id).startsWith("s"));
-  S.notifs[uid] = (no.data||[]).map(notifFromRow).concat(local).sort((a,b) => b.t - a.t).slice(0, 80);
+  S.notifs[uid] = no.map(notifFromRow).concat(local).sort((a,b) => b.t - a.t).slice(0, 80);
   mineAtLoad = {saved:new Set(S.saved[uid]), attend:Object.assign({}, S.attend[uid])};
-  if (prof.role === "admin") {
-    const [ps, rp] = await Promise.all([sb.from("profiles").select("*").order("created_at"), sb.from("reports").select("*").order("created_at", {ascending:false}).limit(200)]);
-    if (!ps.error) S.users = ps.data.map(userFromProfile);
-    if (!rp.error) S.reports = rp.data.map(reportFromRow).concat(S.reports.filter(r => !String(r.id).startsWith("s") && !r.synced));
+  if (admin) {
+    const [ps, rp] = await Promise.all([docs(db.collection("profiles").orderBy("created_at")).catch(() => null), docs(db.collection("reports").orderBy("created_at", "desc").limit(200)).catch(() => null)]);
+    if (ps) S.users = ps.map(userFromProfile);
+    if (rp) S.reports = rp.map(reportFromRow).concat(S.reports.filter(r => !String(r.id).startsWith("s") && !r.synced));
+    addNewListings().catch(e => console.warn("[Evently] new listings:", e.message));
   }
   if (guest.length) { S.follows.guest = []; }
+  E.invalidate(); await catchUp(admin).catch(e => console.warn("[Evently] updates:", e.message));
+}
+/* Events added to data.js need a database entry before people can save or rate them. The first admin visit after an update adds them. */
+async function addNewListings(){
+  const bundled = window.EVENTLY_SEED.filter(e => e.verify !== "demo" && e.start), key = bundled.map(e => e.slug).sort().join();
+  if (S.listed === key) return;
+  const missing = (await Promise.all(bundled.map(async e => (await db.doc("events/" + e.slug).get()).exists ? null : e))).filter(Boolean);
+  for (let i = 0; i < missing.length; i += 200) { const b = db.batch(); missing.slice(i, i + 200).forEach(e => b.set(db.doc("events/" + e.slug), rowFromSeed(e))); await b.commit(); }
+  S.listed = key; E.persist();
+}
+function rowFromSeed(e){
+  return {slug:e.slug, house:true, title:e.title, cat:e.cat, tags:e.tags||[], artists:e.artists||[], start_at:ts(toISO(e.start)), end_at:e.end?ts(toISO(e.end)):null, time_tbc:!!e.timeTBC,
+    recurring:e.recurring?JSON.stringify(e.recurring):null, venue:e.venue, city:e.city||"Kampala", price:clone(e.price)||{}, organizer:e.organizer||"", description:e.desc||"", sources:clone(e.sources)||[],
+    tickets:clone(e.tickets), tickets_note:e.ticketsNote||null, booking:e.booking||null, website:e.website||null, poster_path:window.EVENTLY_POSTERS&&EVENTLY_POSTERS.has(e.slug)?e.slug+".webp":null,
+    verify:e.verify||"partial", status:e.status||"scheduled", status_note:e.statusNote||null, community:!!e.community, featured:!!e.featured, base_score:e.base||0, review:"approved", review_note:null,
+    submitted_by:null, removed:false, added:e.added||"2026-11-26", contact:null, video_url:null, deal:null, created_at:stamp(), updated_at:ts(ASOF)};
+}
+/* What changed since this member's last visit: their events, places they follow, and decisions on events they submitted. */
+const eventState = e => ({t:e.startD.getTime(), v:e.venue, s:e.status||""});
+function seenNow(){
+  const now = {ev:{}, sub:{}, fol:[]};
+  [...new Set([...(S.saved[uid]||[]), ...Object.keys(S.attend[uid]||{})])].sort().forEach(slug => { const e = E.bySlug(slug); if (e && e.start) now.ev[slug] = eventState(e); });
+  S.submissions.filter(s => s.owner === uid).forEach(s => now.sub[s.slug] = s.state);
+  now.fol = E.events().filter(e => (S.follows[uid]||[]).includes(e.venue) && E.isActive(e)).map(e => e.slug).sort();
+  return now;
+}
+const sameSeen = (a, b) => { const flat = o => JSON.stringify([Object.keys(o.ev||{}).sort().map(k => [k, o.ev[k].t, o.ev[k].v, o.ev[k].s]), Object.entries(o.sub||{}).sort(), o.fol ? [...o.fol].sort() : null]); return flat(a) === flat(b); };
+async function catchUp(admin){
+  const news = [], p = E.prefs(uid), was = seen, now = seenNow();
+  const say = (kind, text, link) => { if (!kind || p[kind] !== false) news.push({text:text.trim(), link}); };
+  const when = e => `${E.fDate(e.startD)}, ${E.fTime(e.startD)}`;
+  Object.entries(now.ev).forEach(([slug, cur]) => {
+    const e = E.bySlug(slug), old = (was.ev||{})[slug];
+    if (!old || !E.isActive(e) && e.status !== "cancelled" && e.status !== "postponed") return;
+    const link = "#event-" + slug;
+    if (cur.s === "cancelled" && old.s !== "cancelled") say("cancellations", `${e.title} has been cancelled. ${e.statusNote||""}`, link);
+    else if (cur.s === "postponed" && old.s !== "postponed") say("changes", `${e.title} has been postponed. ${e.statusNote||""}`, link);
+    else if (cur.t !== old.t || cur.v !== old.v) say("changes", `${e.title} has changed: now ${when(e)} at ${e.venue}.`, link);
+  });
+  const known = new Set([...(was.fol||[]), ...Object.keys((S.seenAt||{})[uid]||{})]);
+  now.fol.map(E.bySlug).forEach(e => {
+    if (was.fol && !known.has(e.slug) && e.owner !== uid) say("newMatches", `New at ${e.venue}: ${e.title}, ${when(e)}.`, "#event-" + e.slug); });
+  S.submissions.filter(s => s.owner === uid).forEach(s => { const old = (was.sub||{})[s.slug]; if (!old || old === s.state || admin) return;
+    if (s.state === "published") say("", `Your event “${s.title}” was approved and is now live.`, "#event-" + s.slug);
+    if (s.state === "rejected") say("", `Your event “${s.title}” needs changes: ${s.feedback}`, "#organizers"); });
+  if (!news.length && sameSeen(now, was)) return;
+  const batch = db.batch(), me = db.doc("profiles/" + uid);
+  news.slice(0, 30).forEach(n => { const ref = me.collection("notifications").doc(); batch.set(ref, {text:n.text, link:n.link, read:false, created_at:stamp()});
+    S.notifs[uid].unshift({id:"s" + ref.id, t:Date.now(), text:n.text, link:n.link, read:false}); });
+  batch.update(me, {seen:now}); await batch.commit(); seen = now;
+  S.notifs[uid] = S.notifs[uid].slice(0, 80); E.updateBell();
 }
 function clearUser(id){
   [S.saved, S.attend, S.follows, S.notifs, S.prefs].forEach(o => delete o[id]);
@@ -124,95 +211,124 @@ function clearUser(id){
 }
 
 /* ---------- Push ---------- */
-async function uploadPoster(s){
-  const url = E.mediaURL(s.posterId); if (!url) return;
-  const blob = await (await fetch(url)).blob();
-  const path = `${s.owner}/${s.slug}-${s.posterId}.jpg`;
-  const up = await sb.storage.from("posters").upload(path, blob, {contentType:"image/jpeg", upsert:true});
-  if (up.error) throw up.error;
-  s.posterPath = path; s.posterUrl = publicPoster(path);
+// Shrinks an uploaded poster until it fits comfortably in a database entry.
+async function posterData(s){
+  const url = E.mediaURL(s.posterId); if (!url) return null;
+  const img = new Image(); img.src = url; await img.decode();
+  for (const [max, q] of [[900,.8],[800,.7],[700,.6],[600,.5],[480,.4]]) {
+    const k = Math.min(1, max/Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const d = c.toDataURL("image/jpeg", q); if (d.length < 300000) return d;
+  }
+  throw new Error("That poster is too large");
+}
+const eventRow = row => Object.assign({}, row, {start_at:ts(row.start_at), end_at:ts(row.end_at), price:clone(row.price), tickets:clone(row.tickets), deal:clone(row.deal), updated_at:stamp()});
+// Removes what a member left behind. Totals go down with each entry.
+async function wipeMember(id, saves){
+  for (const a of await docs(db.collection("attendance").where("uid", "==", id))) { const b = db.batch(); b.delete(db.doc("attendance/" + a.id)); tally(b, a.slug, {[a.kind === "going" ? "g" : "i"]:-1}); await b.commit(); }
+  const me = db.doc("profiles/" + id);
+  for (const slug of saves) { const b = db.batch(); if (id === uid) b.update(me, {saves:F().FieldValue.arrayRemove(slug)}); tally(b, slug, {f:-1}); await b.commit(); }
+  for (const r of await docs(db.collection("reviews").where("uid", "==", id))) await db.doc("reviews/" + r.id).delete();
+  for (const n of await docs(me.collection("notifications"))) await me.collection("notifications").doc(n.id).delete();
+  await me.delete();
+}
+// Keeps the name and visibility shown on a member's public entries in step with their account.
+async function refreshPublic(u, shown){
+  for (const a of await docs(db.collection("attendance").where("uid", "==", u.id))) await db.doc("attendance/" + a.id).update({public:shown, name:shown ? u.name : ""});
 }
 async function pushAll(){
   const errs = [];
-  const run = async (label, p) => { try { const r = await p; if (r && r.error) throw r.error; } catch(e){ errs.push(label + ": " + (e.message||e)); } };
+  const run = async (label, p) => { try { await (typeof p === "function" ? p() : p); return true; } catch(e){ errs.push(label + ": " + (e.message||e)); return false; } };
+  const sendReports = async list => { for (const r of list) if (await run("report", db.collection("reports").add(reportRow(r)))) r.synced = true; };
 
-  // Signing out or deleting the account
-  if (snap.session && !S.session) {
-    const gone = !S.users.some(u => u.id === snap.session);
-    if (gone) await run("delete account", sb.rpc("delete_my_account"));
-    await sb.auth.signOut(); clearUser(snap.session); uid = null; E.persist(); return errs;
-  }
-  if (!uid) {
-    // Visitors can still send reports and contact messages.
-    for (const r of S.reports) if (!snap.reports.has(r.id) && !r.synced) { await run("report", sb.from("reports").insert(reportRow(r))); r.synced = true; }
-    return errs;
-  }
+  // Signing out
+  if (snap.session && !S.session) { uid = null; await auth.signOut(); clearUser(snap.session); E.persist(); return errs; }
+  if (!uid) { await sendReports(S.reports.filter(r => !snap.reports.has(r.id) && !r.synced)); return errs; } // visitors can still send reports and contact messages
 
+  const me = db.doc("profiles/" + uid), list = F().FieldValue;
   const sNow = new Set(S.saved[uid]||[]), sOld = new Set(snap.saved);
-  for (const slug of sNow) if (!sOld.has(slug)) await run("save", sb.from("saves").upsert({user_id:uid, event_slug:slug}));
-  for (const slug of sOld) if (!sNow.has(slug)) await run("unsave", sb.from("saves").delete().eq("user_id", uid).eq("event_slug", slug));
+  const save = (slug, on) => { const b = db.batch(); b.update(me, {saves:on ? list.arrayUnion(slug) : list.arrayRemove(slug)}); tally(b, slug, {f:on ? 1 : -1}); return b.commit(); };
+  for (const slug of sNow) if (!sOld.has(slug)) await run("save", save(slug, true));
+  for (const slug of sOld) if (!sNow.has(slug)) await run("unsave", save(slug, false));
 
-  const aNow = S.attend[uid]||{}, aOld = snap.attend;
-  for (const [slug, k] of Object.entries(aNow)) if (aOld[slug] !== k) await run("attend", sb.from("attendance").upsert({user_id:uid, event_slug:slug, kind:k}));
-  for (const slug of Object.keys(aOld)) if (!aNow[slug]) await run("unattend", sb.from("attendance").delete().eq("user_id", uid).eq("event_slug", slug));
-
-  const fNow = new Set(S.follows[uid]||[]), fOld = new Set(snap.follows);
-  for (const v of fNow) if (!fOld.has(v)) await run("follow", sb.from("follows").upsert({user_id:uid, venue:v}));
-  for (const v of fOld) if (!fNow.has(v)) await run("unfollow", sb.from("follows").delete().eq("user_id", uid).eq("venue", v));
-
-  const readNow = (S.notifs[uid]||[]).filter(n => n.read && snap.unread.has(n.id) && String(n.id).startsWith("s")).map(n => +String(n.id).slice(1));
-  if (readNow.length) await run("notifications", sb.from("notifications").update({read:true}).in("id", readNow));
-
-  const meNow = S.users.find(u => u.id === uid);
-  const prefsNow = JSON.stringify(S.prefs[uid]||{});
+  // The profile goes before attendance, which carries the member's name and visibility.
+  const meNow = S.users.find(u => u.id === uid), prefsNow = JSON.stringify(S.prefs[uid]||{}), wasAdmin = JSON.parse(snap.users[uid]||"[]")[4] === "admin";
   for (const u of S.users) {
-    const key = JSON.stringify([u.name,u.city,u.interests,u.publicAttendance,u.role,u.suspended]);
+    const key = JSON.stringify([u.name,u.city,u.interests,u.publicAttendance,u.role,u.suspended]), old = JSON.parse(snap.users[u.id]||"[]");
     if (snap.users[u.id] === key && !(u.id === uid && prefsNow !== snap.prefs)) continue;
-    if (u.id === uid) await run("profile", sb.from("profiles").update({name:u.name, city:u.city||"", interests:u.interests||[], public_attendance:!!u.publicAttendance, prefs:S.prefs[uid]||{}}).eq("id", uid));
-    else if (isAdmin()) await run("user", sb.from("profiles").update({role:u.role==="admin"?"admin":"member", suspended:!!u.suspended}).eq("id", u.id));
+    if (u.id === uid) {
+      if (await run("profile", me.update({name:u.name, city:u.city||"", interests:u.interests||[], public_attendance:!!u.publicAttendance, prefs:clone(S.prefs[uid])||{}})) && (old[0] !== u.name || old[3] !== u.publicAttendance)) {
+        await run("name on events", () => refreshPublic(u, !!u.publicAttendance));
+        await run("name on reviews", async () => { for (const r of await docs(db.collection("reviews").where("uid", "==", uid))) await db.doc("reviews/" + r.id).update({name:u.name, went:(snap.attend[r.slug]) === "going"}); });
+      }
+    } else if (isAdmin()) {
+      if (await run("user", db.doc("profiles/" + u.id).update({role:u.role==="admin"?"admin":"member", suspended:!!u.suspended})) && !!old[5] !== !!u.suspended) await run("hide member", async () => {
+        await refreshPublic(u, !u.suspended && !!u.publicAttendance);
+        for (const r of await docs(db.collection("reviews").where("uid", "==", u.id))) await db.doc("reviews/" + r.id).update({hidden:!!u.suspended}); });
+    }
   }
-  if (isAdmin()) for (const id of Object.keys(snap.users)) if (id !== uid && !S.users.some(u => u.id === id)) await run("delete user", sb.rpc("admin_delete_user", {target:id}));
+  if (isAdmin()) for (const id of Object.keys(snap.users)) if (id !== uid && !S.users.some(u => u.id === id)) await run("delete user", async () => { const d = await db.doc("profiles/" + id).get(); await wipeMember(id, (d.data()||{}).saves||[]); });
   if (!meNow) return errs;
+
+  const aNow = S.attend[uid]||{}, aOld = snap.attend, col = {going:"g", interested:"i"};
+  for (const slug of new Set([...Object.keys(aNow), ...Object.keys(aOld)])) {
+    const k = aNow[slug], o = aOld[slug]; if (k === o) continue;
+    const b = db.batch(), ref = db.doc("attendance/" + mark(slug)), d = {}; if (o) d[col[o]] = -1; if (k) d[col[k]] = 1;
+    if (k) b.set(ref, {slug, uid, kind:k, public:!!meNow.publicAttendance, name:meNow.publicAttendance ? meNow.name : "", created_at:stamp()}); else b.delete(ref);
+    tally(b, slug, d); await run("attend", b.commit());
+  }
+
+  const fNow = S.follows[uid]||[];
+  if (JSON.stringify([...fNow].sort()) !== JSON.stringify([...snap.follows].sort())) await run("follow", me.update({follows:fNow}));
+
+  for (const n of (S.notifs[uid]||[]).filter(n => n.read && snap.unread.has(n.id) && String(n.id).startsWith("s"))) await run("notifications", me.collection("notifications").doc(n.id.slice(1)).update({read:true}));
 
   // Organizer submissions (and admin decisions on them)
   const subSlugs = new Set();
   for (const s of S.submissions) {
     subSlugs.add(s.slug);
     if (s.owner !== uid && !isAdmin()) continue;
-    if (s.posterId && s.posterId !== s._posterFor) { try { await uploadPoster(s); s._posterFor = s.posterId; } catch(e){ errs.push("poster: " + (e.message||e)); } }
-    const row = rowFromSub(s), key = JSON.stringify(Object.assign({}, row, {_poster:s.posterId||""}));
-    if (snap.subs[s.slug] === key) continue;
-    if (!snap.subs[s.slug]) { delete row.review_note; row.review = "pending"; row.verify = "organizer"; await run("submit", sb.from("events").insert(row)); }
-    else await run("update event", sb.from("events").update(row).eq("slug", s.slug));
+    if (snap.subs[s.slug] === JSON.stringify(Object.assign(rowFromSub(s), {_poster:s.posterId||""}))) continue;
+    await run(snap.subs[s.slug] ? "update event" : "submit", async () => {
+      const b = db.batch(), ref = db.doc("events/" + s.slug), old = snap.subs[s.slug] ? JSON.parse(snap.subs[s.slug]) : null;
+      if (s.posterId && s.posterId !== s._posterFor) { const image = await posterData(s); if (image) { b.set(db.doc("posters/" + s.slug), {image}); s.posterPath = "posters/" + s.slug; } }
+      const row = rowFromSub(s);
+      if (!old) b.set(ref, Object.assign(eventRow(row), {house:false, review:"pending", review_note:null, verify:"organizer", featured:false, removed:false, base_score:0, time_tbc:false,
+        recurring:null, sources:[], tickets_note:null, added:E.ymd(new Date()), created_at:stamp()}));
+      else {
+        // Only an admin decides a review. Editing a rejected event sends it back to the queue.
+        if (!isAdmin()) { const again = old.review === "rejected"; row.review = again ? "pending" : old.review; row.review_note = again ? null : old.review_note; }
+        delete row.slug; delete row.submitted_by; b.update(ref, eventRow(row));
+      }
+      await b.commit(); if (s.posterPath) s._posterFor = s.posterId; });
   }
-  for (const slug of Object.keys(snap.subs)) if (!subSlugs.has(slug)) await run("withdraw", sb.from("events").delete().eq("slug", slug));
+  for (const slug of Object.keys(snap.subs)) if (!subSlugs.has(slug)) await run("withdraw", async () => { if (JSON.parse(snap.subs[slug]).poster_path) await db.doc("posters/" + slug).delete(); await db.doc("events/" + slug).delete(); });
+
+  // Remembered so the next visit can tell what changed since.
+  E.invalidate(); const now = seenNow();
+  if (!sameSeen(now, seen) && await run("last seen", me.update({seen:now}))) seen = now;
 
   if (isAdmin()) {
     // Admin edits to listings, removals and featuring
     for (const [slug, o] of Object.entries(S.overrides)) {
       const key = JSON.stringify(o); if (snap.ov[slug] === key) continue;
-      const f = o.fields || {}, up = {};
+      const f = o.fields || {}, up = {updated_at:stamp()};
       if (f.title) up.title = f.title; if (f.venue) up.venue = f.venue; if (f.desc) up.description = f.desc;
       if ("status" in f) up.status = f.status || "scheduled"; if ("statusNote" in f) up.status_note = f.statusNote || null;
-      if (f.start) { up.start_at = toISO(f.start); up.end_at = f.end ? toISO(f.end) : null; }
+      if (f.start) { up.start_at = ts(toISO(f.start)); up.end_at = f.end ? ts(toISO(f.end)) : null; }
       if (o.featured != null) up.featured = !!o.featured;
       up.removed = !!o.removed;
-      await run("admin edit", sb.from("events").update(up).eq("slug", slug));
+      await run("admin edit", db.doc("events/" + slug).update(up));
     }
-    for (const slug of Object.keys(snap.ov)) if (!S.overrides[slug]) await run("admin restore", sb.from("events").update({removed:false}).eq("slug", slug));
-    for (const r of S.reports) {
-      if (String(r.id).startsWith("s")) { if (snap.reports.get(r.id) !== r.state) await run("report", sb.from("reports").update({resolved:r.state !== "open"}).eq("id", +r.id.slice(1))); }
-      else if (!r.synced) { await run("report", sb.from("reports").insert(reportRow(r))); r.synced = true; }
-    }
-    const newAudit = S.audit.filter(a => a.t > snap.audit).reverse();
-    for (const a of newAudit) await run("audit", sb.from("audit_log").insert({actor:uid, action:a.action, target:String(a.target||"")}));
-  } else {
-    for (const r of S.reports) if (!snap.reports.has(r.id) && !r.synced && !String(r.id).startsWith("s")) { await run("report", sb.from("reports").insert(reportRow(r))); r.synced = true; }
+    for (const slug of Object.keys(snap.ov)) if (!S.overrides[slug]) await run("admin restore", db.doc("events/" + slug).update({removed:false, updated_at:stamp()}));
+    for (const r of S.reports) if (String(r.id).startsWith("s") && snap.reports.get(r.id) !== r.state) await run("report", db.doc("reports/" + r.id.slice(1)).update({resolved:r.state !== "open"}));
   }
+  await sendReports(S.reports.filter(r => !String(r.id).startsWith("s") && !snap.reports.has(r.id) && !r.synced));
+  if (isAdmin() || wasAdmin) for (const a of S.audit.filter(a => a.t > snap.audit).reverse()) await run("audit", db.collection("audit_log").add({actor:uid, action:a.action, target:String(a.target||""), created_at:stamp()}));
   return errs;
 }
 function reportRow(r){
-  return {event_slug:r.slug||null, reason:r.reason||"Other", details:r.text||null, kind:r.type==="contact"?"contact":"report", contact:r.from||null, reporter:uid||null};
+  return {event_slug:r.slug||null, reason:r.reason||"Other", details:r.text||null, kind:r.type==="contact"?"contact":"report", contact:r.from||null, reporter:uid||null, resolved:false, created_at:stamp()};
 }
 
 C.sync = async function(){
@@ -236,101 +352,116 @@ C.countsFor = function(slug, local){
   return {saves:Math.max(0, +s.saves + savedNow - savedThen), interested:Math.max(0, +s.interested + d("interested")), going:Math.max(0, +s.going + d("going")),
     views:+s.views + newViews, shares:+s.shares + newShares, recent:local.recent};
 };
-C.attendees = async slug => { if (!C.on || !sb) return null; const {data, error} = await sb.rpc("public_attendees", {event:slug}); return error ? null : data; };
-C.reviews = async slug => { if (!C.on || !sb) return null; const {data, error} = await sb.rpc("event_reviews", {event:slug}); if (error) return null;
-  return (data||[]).map(r => ({id:r.id, name:r.name, stars:r.stars, body:r.body||"", t:Date.parse(r.created_at), went:!!r.went, mine:!!r.mine})); };
-C.saveReview = async (slug, stars, body) => { if (!C.on || !sb || !uid) return false;
-  const {error} = await sb.from("reviews").upsert({event_slug:slug, user_id:uid, stars, body}, {onConflict:"event_slug,user_id"});
-  if (error) { E.toast(/row-level security/i.test(error.message) ? "You can rate this event once it has started." : "Your rating was not saved. Check your connection and try again."); return false; } return true; };
-C.deleteReview = async id => { if (!C.on || !sb) return false; const {error} = await sb.from("reviews").delete().eq("id", id); if (error) { E.toast("That review was not removed. Try again."); return false; } return true; };
-/* ---------- Table bookings: deposits are taken by the "table-booking" edge function ---------- */
+C.attendees = async slug => { if (!C.on) return null; try { return (await docs(db.collection("attendance").where("slug", "==", slug).where("public", "==", true).limit(60)))
+  .sort((a, b) => a.kind.localeCompare(b.kind) || ms(a.created_at) - ms(b.created_at)).map(a => ({name:a.name, kind:a.kind})); } catch(e) { return null; } };
+C.reviews = async slug => { if (!C.on) return null; try { return (await docs(db.collection("reviews").where("slug", "==", slug).limit(100))).filter(r => !r.hidden)
+  .map(r => ({id:r.id, name:r.name, stars:r.stars, body:r.body||"", t:ms(r.created_at), went:!!r.went, mine:r.uid === uid})).sort((a, b) => b.mine - a.mine || b.t - a.t); } catch(e) { return null; } };
+C.saveReview = async (slug, stars, body) => { if (!C.on || !uid) return false;
+  try { const ref = db.doc("reviews/" + mark(slug)), was = await ref.get(), going = await db.doc("attendance/" + mark(slug)).get();
+    const row = {name:E.me().name, stars, body:String(body||"").slice(0, 600), went:going.exists && going.data().kind === "going"};
+    await (was.exists ? ref.update(row) : ref.set(Object.assign({slug, uid, created_at:stamp()}, row))); return true; }
+  catch(e) { E.toast(e.code === "permission-denied" ? "You can rate this event once it has started." : "Your rating was not saved. Check your connection and try again."); return false; } };
+C.deleteReview = async id => { if (!C.on) return false; try { await db.doc("reviews/" + id).delete(); return true; } catch(e) { E.toast("That review was not removed. Try again."); return false; } };
+C.bump = (slug, field) => { if (!C.on) return; const b = db.batch(); tally(b, slug, {[field === "shares" ? "s" : "v"]:1}); b.commit().catch(() => {}); };
+
+/* ---------- Table bookings: deposits are taken by the "tableBooking" function, which alone can write bookings ---------- */
 const TABLES_DOWN = "Table booking isn't available right now. Check your connection and try again.";
 async function bookingCall(body){
-  const {data} = await sb.auth.getSession(); if (!data.session) return {error:"Sign in to book a table."};
   try {
-    const r = await fetch(URL_ + "/functions/v1/table-booking", {method:"POST", headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer " + data.session.access_token}, body:JSON.stringify(body)});
-    const j = await r.json(); return j.booking || j.error ? j : {error:TABLES_DOWN};
+    const head = {"Content-Type":"application/json"}; if (auth.currentUser) head.Authorization = "Bearer " + await auth.currentUser.getIdToken(); else if (body.action !== "options") return {error:"Sign in to book a table."};
+    const j = await (await fetch(TABLES_URL, {method:"POST", headers:head, body:JSON.stringify(body)})).json(); return j.booking || j.options || j.error ? j : {error:TABLES_DOWN};
   } catch(e) { return {error:TABLES_DOWN}; }
 }
-const rows = async q => { const {data, error} = await q; if (error) { console.warn("[Evently] tables:", error.message); return null; } return data; };
+const rows = async q => { try { return await docs(q); } catch(e) { console.warn("[Evently] tables:", e.message); return null; } };
+const iso = b => Object.assign({}, b, {hold_until:b.hold_until.toDate().toISOString()});
+const bookings = async (k, v) => { const l = await rows(db.collection("table_bookings").where(k, "==", v)); return l && l.filter(b => b.status !== "failed").sort((a, b) => ms(b.created_at) - ms(a.created_at)).map(iso); };
 C.tables = {
-  options: slug => C.on && sb ? rows(sb.rpc("table_options", {event:slug})) : null,
+  ready: TABLES_ON,
+  options: async slug => { if (!TABLES_ON || !C.on) return null; const any = await rows(db.collection("event_tables").where("event_slug", "==", slug).where("active", "==", true).limit(1));
+    return any && any.length ? (await bookingCall({action:"options", event:slug})).options || null : null; },
   start: o => bookingCall(Object.assign({action:"start"}, o)),
   check: id => bookingCall({action:"status", booking:id}),
-  mine: () => C.on && uid ? rows(sb.from("table_bookings").select("*").eq("user_id", uid).neq("status", "failed").order("created_at", {ascending:false}).limit(50)) : null,
-  forEvent: slug => rows(sb.from("event_tables").select("*").eq("event_slug", slug).eq("active", true).order("price")),
-  bookings: slug => rows(sb.from("table_bookings").select("*").eq("event_slug", slug).neq("status", "failed").order("created_at", {ascending:false})),
-  save: async (id, row) => { const {error} = await (id ? sb.from("event_tables").update(row).eq("id", id) : sb.from("event_tables").insert(row)); return error ? error.message : ""; },
-  admin: async (id, action) => { const {error} = await sb.rpc("admin_booking", {p_booking:id, p_action:action}); return error ? error.message : ""; }
+  mine: () => TABLES_ON && C.on && uid ? bookings("user_id", uid) : null,
+  forEvent: async slug => { const l = await rows(db.collection("event_tables").where("event_slug", "==", slug).where("active", "==", true)); return l && l.sort((a, b) => a.price - b.price); },
+  bookings: slug => bookings("event_slug", slug),
+  save: async (id, row) => { try { await (id ? db.doc("event_tables/" + id).update(row) : db.collection("event_tables").add(Object.assign({active:true, created_at:stamp()}, row))); return ""; } catch(e) { return e.message; } },
+  admin: async (id, action) => (await bookingCall({action, booking:id})).error || ""
 };
-C.bump = (slug, field) => { if (C.on && sb) sb.rpc("bump_stat", {slug, field}).then(() => {}, () => {}); };
 
 /* ---------- Sign in, sign up, reset ---------- */
 const pwOK = pw => pw.length >= 8 && /[a-z]/i.test(pw) && /\d/.test(pw);
 const redirect = () => location.origin + location.pathname;
-const friendly = m => /invalid login/i.test(m) ? "That email and password don't match. Try again or reset your password."
-  : /not confirmed/i.test(m) ? "Confirm your email first. We sent you a link when you signed up."
-  : /already registered|already exists/i.test(m) ? "An account with that email already exists. Sign in instead."
-  : /rate limit|too many/i.test(m) ? "Too many attempts. Wait a few minutes and try again."
-  : m;
+const friendly = e => ({
+  "auth/invalid-credential":"That email and password don't match. Try again or reset your password.", "auth/wrong-password":"That email and password don't match. Try again or reset your password.",
+  "auth/user-not-found":"That email and password don't match. Try again or reset your password.", "auth/email-already-in-use":"An account with that email already exists. Sign in instead.",
+  "auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.", "auth/invalid-email":"Enter a valid email address.",
+  "auth/network-request-failed":"We couldn't connect. Check your connection and try again.", "auth/user-disabled":"This account is suspended. Contact Evently support."
+})[e.code] || "That didn't work. Please try again.";
+const attempt = async p => { try { return {value:await p}; } catch(e) { console.warn("[Evently]", e.code || e.message); return {error:e}; } };
+// Email accounts are used only after the address is confirmed.
+const usable = u => !!u && u.emailVerified;
 C.authSubmit = async function(mode, m, email){
   const $ = s => m.querySelector(s), err = $("#aErr"), btn = $("button.btn-primary");
   const busy = on => { if (btn) { btn.disabled = on; btn.style.opacity = on ? .6 : 1; } };
   if (mode === "reset") {
-    busy(true); const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:redirect()}); busy(false);
-    if (error) { err.textContent = friendly(error.message); return; }
+    busy(true); const {error} = await attempt(auth.sendPasswordResetEmail(email, {url:redirect()})); busy(false);
+    if (error && error.code !== "auth/user-not-found") { err.textContent = friendly(error); return; }
     E.modal(`<div class="modal-head"><h3>Check your email</h3><button class="icon-btn" data-close aria-label="Close">${E.I.x}</button></div><p class="small muted">If ${E.esc(email)} has an Evently account, we've sent a link to set a new password. Open it on this device.</p>`);
     return;
   }
   const pw = $("#aPw").value;
   if (mode === "login") {
-    busy(true); const {data, error} = await sb.auth.signInWithPassword({email, password:pw}); busy(false);
-    if (error) { err.textContent = friendly(error.message); return; }
-    await afterSignIn(data.user); if (!uid) return;
+    busy(true); signingUp = true;
+    const {value, error} = await attempt(auth.signInWithEmailAndPassword(email, pw));
+    if (error) { signingUp = false; busy(false); err.textContent = friendly(error); return; }
+    if (!usable(value.user)) {
+      const sent = await attempt(value.user.sendEmailVerification({url:redirect()})); await auth.signOut(); signingUp = false; busy(false);
+      err.textContent = sent.error ? "Confirm your email first. Open the link we sent you." : "Confirm your email first. We've sent you a new link."; return;
+    }
+    signingUp = false; await afterSignIn(value.user); busy(false); if (!uid) return;
     E.closeModal(); E.toast("Welcome back, " + (E.me()||{}).name); R().afterAuth(); return;
   }
   if ($("#aHp") && $("#aHp").value) return;
   const name = $("#aName").value.trim(); if (name.length < 2) { err.textContent = "Enter a party name."; return; }
   if (!pwOK(pw)) { err.textContent = "Use at least 8 characters with a letter and a number."; return; }
   const interests = Array.from(m.querySelectorAll("[data-int][aria-pressed=true]")).map(b => b.dataset.int);
-  busy(true);
-  const {data, error} = await sb.auth.signUp({email, password:pw, options:{emailRedirectTo:redirect(), data:{name, city:$("#aCity").value, interests}}});
-  busy(false);
-  if (error) { err.textContent = friendly(error.message); return; }
-  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { err.textContent = friendly("already registered"); return; }
-  if (!data.session) {
-    E.modal(`<div class="modal-head"><h3>Confirm your email</h3><button class="icon-btn" data-close aria-label="Close">${E.I.x}</button></div><p class="small muted">We've sent a link to ${E.esc(email)}. Open it to finish creating your account, then sign in.</p>`);
-    return;
-  }
-  await afterSignIn(data.user); E.closeModal(); E.toast("Account created. Welcome to Evently!"); R().afterAuth();
+  busy(true); signingUp = true;
+  const {value, error} = await attempt(auth.createUserWithEmailAndPassword(email, pw));
+  if (error) { signingUp = false; busy(false); err.textContent = friendly(error); return; }
+  const made = await attempt(db.doc("profiles/" + value.user.uid).set(newProfile({name:name.slice(0, 40), city:$("#aCity").value, interests, public_attendance:true})));
+  const sent = await attempt(value.user.sendEmailVerification({url:redirect()}));
+  await auth.signOut(); signingUp = false; busy(false);
+  E.modal(`<div class="modal-head"><h3>Confirm your email</h3><button class="icon-btn" data-close aria-label="Close">${E.I.x}</button></div><p class="small muted">${sent.error ? `Your account was made, but the email to ${E.esc(email)} didn't go out. Sign in and we'll send it again.` : `We've sent a link to ${E.esc(email)}. Open it to finish creating your account, then sign in. If you can't see it, check your spam folder.`}</p>`);
 };
 async function afterSignIn(user){
-  uid = user.id;
+  uid = user.uid;
   try { await pullUser(); } catch(e) { console.warn("[Evently]", e); }
   E.invalidate(); takeSnap(); snap.follows = serverFollows.slice(); E.persist(); if (R()) R().header();
   if (uid) C.sync(); // pushes follows saved before signing in
   setTimeout(partyNameModal, 600);
 }
-function newPasswordModal(){
-  const m = E.modal(`<div class="modal-head"><h3>Set a new password</h3><button class="icon-btn" data-close aria-label="Close">${E.I.x}</button></div>
-    <form id="npF" style="display:grid;gap:12px"><div class="field"><label for="npP">New password</label><input class="input" id="npP" type="password" autocomplete="new-password"><span class="tiny muted">At least 8 characters, with a letter and a number.</span></div><span class="err" id="npE" role="alert"></span><button class="btn btn-primary">Save password</button></form>`);
-  m.querySelector("#npF").onsubmit = async e => { e.preventDefault(); const pw = m.querySelector("#npP").value;
-    if (!pwOK(pw)) { m.querySelector("#npE").textContent = "Use at least 8 characters with a letter and a number."; return; }
-    const {error} = await sb.auth.updateUser({password:pw}); if (error) { m.querySelector("#npE").textContent = friendly(error.message); return; }
-    E.closeModal(); E.toast("Password updated. You're signed in."); };
-}
-
-/* ---------- Google sign-in (shown only when it is switched on in Supabase and the site has a web address) ---------- */
-C.google = false;
-C.googleReady = () => C.on && C.google && /^https?:$/.test(location.protocol);
-async function checkProviders(){
-  try { const r = await withTimeout(fetch(URL_ + "/auth/v1/settings", {headers:{apikey:KEY}}), 6000); const j = await r.json(); C.google = !!(j.external && j.external.google); }
-  catch(e) { C.google = false; }
-}
+/* ---------- Google sign-in ---------- */
+C.googleReady = () => C.on && /^https?:$/.test(location.protocol);
+const google = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"}); return p; };
 C.googleSignIn = async function(){
-  const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:redirect()}});
-  if (error) E.toast("Google sign-in didn't start. Try again or use your email.");
+  signingUp = true;
+  const {value, error} = await attempt(auth.signInWithPopup(google())); signingUp = false;
+  if (error) { if (!/popup-closed|cancelled-popup/.test(error.code)) E.toast(error.code === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for Evently and try again." : "Google sign-in didn't work. Try again or use your email."); return; }
+  await afterSignIn(value.user); if (!uid) return;
+  E.closeModal(); if (!(S.prefs[uid]||{}).needsPartyName) E.toast("Welcome back, " + (E.me()||{}).name); R().afterAuth();
 };
+
+/* ---------- Deleting an account ---------- */
+// Firebase asks for a fresh sign-in before it deletes a login. Returns an error message, or "" when the account is gone.
+C.deleteAccount = async function(password){
+  const u = auth.currentUser, withGoogle = u.providerData.some(p => p.providerId === "google.com");
+  const {error} = await attempt(withGoogle ? u.reauthenticateWithPopup(google()) : u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, password)));
+  if (error) return withGoogle ? "Confirm it's you in the Google window to delete your account." : friendly(error);
+  const id = uid;
+  try { await wipeMember(id, [...snap.saved]); uid = null; await u.delete(); } catch(e) { console.warn("[Evently]", e); return "Your account wasn't fully deleted. Try again, or contact us."; }
+  clearUser(id); takeSnap(); E.persist(); return "";
+};
+C.needsPassword = () => !!auth.currentUser && !auth.currentUser.providerData.some(p => p.providerId === "google.com");
 function partyNameModal(){
   const u = E.me(); if (!u || !(S.prefs[uid] || {}).needsPartyName || document.getElementById("pnF")) return;
   const m = E.modal(`<div class="modal-head"><h3>Choose your party name</h3></div>
@@ -346,23 +477,25 @@ function partyNameModal(){
 
 /* ---------- Start ---------- */
 C.init = async function(){
-  if (!window.supabase || !window.supabase.createClient) return;
+  if (!window.firebase || !firebase.firestore || !firebase.auth) return;
   try {
-    sb = window.supabase.createClient(URL_, KEY, {auth:{flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:"evently.auth"}});
-    await Promise.all([withTimeout(pullEvents(), 6000), checkProviders()]);
-    const {data} = await withTimeout(sb.auth.getSession(), 8000);
+    firebase.initializeApp(CONFIG); db = firebase.firestore(); auth = firebase.auth();
+    if (window.EVENTLY_EMULATOR) { db.useEmulator("127.0.0.1", 8080); auth.useEmulator("http://127.0.0.1:9099", {disableWarnings:true}); }
+    let first; const session = new Promise(res => first = res);
+    auth.onAuthStateChanged(u => {
+      if (first) { first(u); first = null; return; }
+      if (signingUp || !C.ready) return;
+      if (usable(u) && u.uid !== uid) afterSignIn(u).then(() => R() && R().render());   // signed in from another tab
+      if (!u && uid) { clearUser(uid); uid = null; takeSnap(); E.persist(); if (R()) { R().header(); R().render(); } }
+    });
+    await withTimeout(pullEvents(), 8000);
+    const user = await withTimeout(session, 8000);
     const local = S.session;
     C.on = true;
-    if (data.session) { uid = data.session.user.id; await withTimeout(pullUser(), 8000); }
-    else if (local) { clearUser(local); }   // accounts made before the switch lived only in this browser
+    if (local && (!usable(user) || user.uid !== local)) clearUser(local);   // left over from the time before Firebase
+    if (usable(user)) { uid = user.uid; await withTimeout(pullUser(), 8000); }
     loadTime = Date.now(); E.invalidate(); takeSnap(); if (uid) snap.follows = serverFollows.slice(); C.ready = true; E.persist();
-    if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
     if (uid) setTimeout(partyNameModal, 600);
-    sb.auth.onAuthStateChange((ev, session) => {
-      if (ev === "PASSWORD_RECOVERY") setTimeout(newPasswordModal, 300);
-      if (ev === "SIGNED_IN" && session && session.user.id !== uid) afterSignIn(session.user).then(() => R() && R().render());
-      if (ev === "SIGNED_OUT" && uid) { clearUser(uid); uid = null; takeSnap(); E.persist(); if (R()) { R().header(); R().render(); } }
-    });
   } catch(e) {
     console.warn("[Evently] Working offline from bundled listings:", e && e.message || e);
     C.on = false;
