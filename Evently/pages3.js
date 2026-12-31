@@ -71,13 +71,27 @@ function orgOverview(body,u,mine){
   body.onclick=e=>{ const r=e.target.closest("[data-or]"); if(r){ R.orgRange=+r.dataset.or; orgOverview(body,u,mine); } };
 }
 const slugify=s=>s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+/* Changes to an approved event wait for an admin. This lists what is different, as [label, now, new] rows of HTML. */
+function editDiff(s){
+  const e=s.edit, when=t=>t?`${E.fDate(E.parseLocal(t))}, ${E.fTime(E.parseLocal(t))}`:"", link=x=>x||"", list=a=>(a||[]).join(", ");
+  const price=x=>`${esc(E.priceText(x))}${E.priceList(x,"tickets")}${E.priceRows(x,"tables").length?`<b class="small">Tables</b>${E.priceList(x,"tables")}`:""}`;
+  const deal=d=>d?[d.kind,d.title,d.desc,d.until?"until "+when(d.until):""].filter(Boolean).join(" · "):"";
+  const rows=[["Event name",esc(s.title),esc(e.title)],["Category",esc(E.catName(s.cat)),esc(E.catName(e.cat))],["Organizer",esc(s.organizer),esc(e.organizer)],["Starts",esc(when(s.start)),esc(when(e.start))],["Ends",esc(when(s.end)),esc(when(e.end))],
+    ["Venue",esc(s.venue),esc(e.venue)],["City",esc(s.city),esc(e.city)],["Description",esc(s.desc),esc(e.desc)],["Lineup",esc(list(s.artists)),esc(list(e.artists))],["Tags",esc(list(s.tags)),esc(list(e.tags))],["Prices",price(s),price(e)],
+    ["Booking link",esc(link(s.booking)),esc(link(e.booking))],["Ticket link",esc(link((s.tickets||{}).url)),esc(link((e.tickets||{}).url))],["Website",esc(link(s.website)),esc(link(e.website))],["Video link",esc(link(s.videoUrl)),esc(link(e.videoUrl))],
+    ["Contact",esc(s.contact||""),esc(e.contact||"")],["Attendee photos",s.community?"Allowed":"Off",e.community?"Allowed":"Off"],["Promotion",esc(deal(s.deal)),esc(deal(e.deal))]].filter(r=>r[1]!==r[2]);
+  const img=x=>{ const url=(x.posterId&&E.mediaURL(x.posterId))||x.posterUrl; return url?`<img src="${url}" alt="" style="width:110px;border-radius:8px">`:""; };
+  if(e.posterId||e.posterUrl) rows.push(["Poster",img(s),img(e)]);
+  return rows;
+}
 function orgForm(body,u,mine,editSlug){
-  const s = editSlug ? S.submissions.find(x=>x.slug===editSlug) : (R.orgDraft||null);
+  const real = editSlug ? S.submissions.find(x=>x.slug===editSlug) : null, held = !!real && real.state==="published" && u.role!=="admin"; // held: changes wait for an admin
+  const s = real ? (held&&real.edit ? Object.assign({},real,real.edit,{slug:real.slug,owner:real.owner,state:real.state}) : real) : (R.orgDraft||null);
   const v=k=>esc(s&&s[k]!=null?s[k]:"");
   const locs=Object.keys(window.EVENTLY_VENUES).filter(n=>!/demo|to be announced/i.test(n)).sort();
   body.innerHTML=`<form class="panel" id="evF" novalidate><h3>${editSlug?"Edit event":"Add an event"}</h3>
     ${editSlug?"":`<p class="small muted">It's free. An Evently admin checks every new event before it shows on the site.</p>`}
-    ${editSlug&&s.state==="published"?`<p class="notice">${I.info}<span>Changes to a published event go live straight away. People who saved it are told about date or venue changes.</span></p>`:""}
+    ${editSlug&&s.state==="published"?`<p class="notice">${I.info}<span>${held?"Your event stays live as it is now. An admin checks your changes before they show.":"Changes to a published event go live straight away. People who saved it are told about date or venue changes."}</span></p>`:""}
     ${s&&s.feedback?`<p class="notice">${I.info}<span><b>Moderator feedback:</b> ${esc(s.feedback)}</span></p>`:""}
     <div class="form-grid">
      <div class="field full"><label for="fT">Event name</label><input class="input" id="fT" maxlength="90" value="${v("title")}" required></div>
@@ -109,7 +123,7 @@ function orgForm(body,u,mine,editSlug){
      <input type="text" id="fHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
     </div>
     <div class="err" id="fErr" role="alert"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="submit">${editSlug&&s.state==="published"?"Save changes":"Submit for approval"}</button>${editSlug?`<button type="button" class="btn btn-ghost" data-act="cancel-edit">Cancel</button>`:""}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="submit">${editSlug&&s.state==="published"&&!held?"Save changes":held?"Send changes for approval":"Submit for approval"}</button>${editSlug?`<button type="button" class="btn btn-ghost" data-act="cancel-edit">Cancel</button>`:""}</div>
   </form>`;
   // Ticket and table price lines
   const LIMIT={tickets:8,tables:10}, box={tickets:$("#tkRows"),tables:$("#tbRows")};
@@ -154,7 +168,7 @@ function orgForm(body,u,mine,editSlug){
     if(/(.)\1{9,}/.test(t+d) || (d.match(/https?:\/\//g)||[]).length>3) problems.push("This looks like spam. Remove repeated characters or extra links.");
     if(!editSlug){ const recent=S.submissions.filter(x=>x.owner===u.id && Date.now()-x.created<3600e3).length; if(recent>=5) problems.push("You've submitted 5 events in the last hour. Please wait before submitting more."); }
     if(problems.length){ err.innerHTML=problems.map(esc).join("<br>"); return; }
-    let rec = s && editSlug ? s : {slug:null,owner:u.id,created:Date.now(),state:"pending",promo:[],videoIds:[]};
+    let rec = held ? {state:"edit",feedback:"",created:Date.now(),posterId:(real.edit||{}).posterId||"",posterUrl:(real.edit||{}).posterUrl||""} : s && editSlug ? s : {slug:null,owner:u.id,created:Date.now(),state:"pending",promo:[],videoIds:[]};
     const before = editSlug ? {start:rec.start,venue:rec.venue} : null;
     try{
       const po=$("#fPo").files[0]; if(po){ const b=await E.resizeImage(po,1000,.84); if(rec.posterId) E.delBlob(rec.posterId); rec.posterId=E.putBlob(b); }
@@ -164,6 +178,9 @@ function orgForm(body,u,mine,editSlug){
     Object.assign(rec,{title:t,cat:$("#fC").value,organizer:$("#fOrg").value.trim()||u.name,start:st,end:en||"",venue:ven,city:$("#fCity").value.trim()||"Kampala",desc:d,artists:$("#fA").value.split(",").map(x=>x.trim()).filter(Boolean),tags:$("#fTags").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),
       price,booking:bk,tickets:tk?{url:tk}:null,website:ws,videoUrl:vu,contact:$("#fCt").value.trim(),community:$("#fCom").checked,
       deal:$("#fDk").value&&$("#fDt").value.trim()?{kind:$("#fDk").value,title:$("#fDt").value.trim(),desc:$("#fDd").value.trim(),until:$("#fDu").value||st}:null});
+    if(held){ const old=real.edit; real.edit=rec; rec.state="pending"; if(rec.posterId) rec.posterUrl="";
+      if(!editDiff(real).length){ real.edit=old||null; err.textContent="You haven't changed anything yet."; return; }
+      E.audit("Sent changes for approval",real.title); E.persist(); E.toast("Changes sent. An admin will check them before they go live."); R.orgTab="manage"; R.orgEdit=null; R.render(); return; }
     if(!rec.slug){ let base=slugify(t)||"event"; if(E.cloud()&&u.role!=="admin") base+="-"+Math.random().toString(36).slice(2,6); /* other people's waiting events can't be seen, so the address is made unique */ let sl=base,i=2; while(E.bySlug(sl)||S.submissions.some(x=>x.slug===sl)) sl=base+"-"+(i++); rec.slug=sl; S.submissions.unshift(rec); E.audit("Submitted event",rec.title); }
     else if(rec.state==="rejected"){ rec.state="pending"; rec.feedback=""; }
     if(before && rec.state==="published" && (before.start!==rec.start || before.venue!==rec.venue)){ E.usersFollowing(rec.slug).forEach(x=>E.notify(x.id,`${rec.title} has changed: now ${E.fDate(E.parseLocal(rec.start))}, ${E.fTime(E.parseLocal(rec.start))} at ${rec.venue}.`,"#event-"+rec.slug,"changes")); }
@@ -174,18 +191,20 @@ function orgManage(body,u,mine){
   if(R.orgEdit){ orgForm(body,u,mine,R.orgEdit); return; }
   if(!mine.length){ body.innerHTML=E.empty("You haven't submitted any events","Create your first listing. It's free.",`<button class="btn btn-primary" data-ot="create">Add an event</button>`); return; }
   const groups=[["published","Published"],["pending","Waiting for approval"],["rejected","Not approved"]];
-  body.innerHTML=groups.map(([k,l])=>{ const list=mine.filter(s=>s.state===k); if(!list.length) return ""; return `<section style="display:grid;gap:10px"><h3>${l} (${list.length})</h3><div class="table-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr><td><b>${esc(s.title)}</b>${s.feedback?`<div class="small" style="color:var(--bad)">Feedback: ${esc(s.feedback)}</div>`:""}</td><td class="mono small">${esc(E.fDate(E.parseLocal(s.start)))}</td><td><span class="pill ${s.evStatus==="cancelled"?"cancelled":k}">${s.evStatus==="cancelled"?"Cancelled":s.evStatus==="postponed"?"Postponed":l}</span></td><td><div class="row-actions">
+  body.innerHTML=groups.map(([k,l])=>{ const list=mine.filter(s=>s.state===k); if(!list.length) return ""; return `<section style="display:grid;gap:10px"><h3>${l} (${list.length})</h3><div class="table-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr><td><b>${esc(s.title)}</b>${s.feedback?`<div class="small" style="color:var(--bad)">Feedback: ${esc(s.feedback)}</div>`:""}${s.edit?s.edit.state==="pending"?`<div class="small muted">Your changes are waiting for approval</div>`:`<div class="small" style="color:var(--bad)">Changes not approved: ${esc(s.edit.feedback)}</div>`:""}</td><td class="mono small">${esc(E.fDate(E.parseLocal(s.start)))}</td><td><span class="pill ${s.evStatus==="cancelled"?"cancelled":k}">${s.evStatus==="cancelled"?"Cancelled":s.evStatus==="postponed"?"Postponed":l}</span></td><td><div class="row-actions">
      ${k==="published"?`<a class="btn btn-ghost btn-sm" href="#event-${s.slug}">View</a><a class="btn btn-ghost btn-sm" href="#poster-${s.slug}">Poster</a>`:""}
      <button class="btn btn-ghost btn-sm" data-edit="${s.slug}">${k==="rejected"?"Fix and resubmit":"Edit"}</button>
+     ${s.edit?`<button class="btn btn-ghost btn-sm" data-dropedit="${s.slug}">Withdraw changes</button>`:""}
      ${k==="published"&&s.evStatus!=="cancelled"?`<button class="btn btn-danger btn-sm" data-cancel="${s.slug}">Cancel event</button>`:""}
      ${k==="published"&&s.evStatus==="cancelled"?`<button class="btn btn-ghost btn-sm" data-restore="${s.slug}">Reinstate</button>`:""}
      ${k!=="published"?`<button class="btn btn-ghost btn-sm" data-withdraw="${s.slug}">Withdraw</button>`:""}</div><div data-confirm="${s.slug}"></div></td></tr>`).join("")}</tbody></table></div></section>`; }).join("");
   body.onclick=e=>{
     const ed=e.target.closest("[data-edit]"); if(ed){ R.orgEdit=ed.dataset.edit; orgForm(body,u,mine,R.orgEdit); return; }
-    const c=e.target.closest("[data-cancel]"); if(c){ const z=body.querySelector(`[data-confirm="${c.dataset.cancel}"]`); z.innerHTML=`<div style="display:grid;gap:6px;margin-top:8px"><input class="input" placeholder="Reason shown to attendees (optional)" id="cr-${c.dataset.cancel}"><div style="display:flex;gap:6px"><button class="btn btn-danger btn-sm" data-cyes="${c.dataset.cancel}">Confirm cancellation</button><button class="btn btn-ghost btn-sm" data-cno>Keep event</button></div></div>`; return; }
+    const c=e.target.closest("[data-cancel]"); if(c){ const z=body.querySelector(`[data-confirm="${c.dataset.cancel}"]`); z.innerHTML=`<div style="display:grid;gap:6px;margin-top:8px"><input class="input" maxlength="300" placeholder="Reason shown to attendees (optional)" id="cr-${c.dataset.cancel}"><div style="display:flex;gap:6px"><button class="btn btn-danger btn-sm" data-cyes="${c.dataset.cancel}">Confirm cancellation</button><button class="btn btn-ghost btn-sm" data-cno>Keep event</button></div></div>`; return; }
     if(e.target.closest("[data-cno]")){ orgManage(body,u,mine); return; }
     const y=e.target.closest("[data-cyes]"); if(y){ const s=S.submissions.find(x=>x.slug===y.dataset.cyes); s.evStatus="cancelled"; s.statusNote=($("#cr-"+s.slug)||{}).value||""; E.usersFollowing(s.slug).forEach(x=>E.notify(x.id,`${s.title} has been cancelled by the organizer.`,"#event-"+s.slug,"cancellations")); E.audit("Organizer cancelled event",s.title); E.invalidate(); E.persist(); E.toast("Event cancelled. Followers were notified."); orgManage(body,u,mine); return; }
     const r=e.target.closest("[data-restore]"); if(r){ const s=S.submissions.find(x=>x.slug===r.dataset.restore); s.evStatus=null; s.statusNote=""; E.invalidate(); E.persist(); E.toast("Event reinstated"); orgManage(body,u,mine); return; }
+    const de=e.target.closest("[data-dropedit]"); if(de){ const s=S.submissions.find(x=>x.slug===de.dataset.dropedit); s.edit=null; E.persist(); E.toast("Changes withdrawn. Your event stays as it was."); orgManage(body,u,mine); return; }
     const w=e.target.closest("[data-withdraw]"); if(w){ const s=S.submissions.find(x=>x.slug===w.dataset.withdraw); [s.posterId,...(s.promo||[]),...(s.videoIds||[])].forEach(E.delBlob); S.submissions=S.submissions.filter(x=>x!==s); E.persist(); E.toast("Submission withdrawn"); R.render(); }
   };
 }
@@ -206,7 +225,7 @@ R.admin = function(app){
   if(!u || u.role!=="admin"){ app.innerHTML=`<div class="wrap section">${E.empty("Administrators only","Sign in with an administrator account to moderate events, users and media.",u?`<a class="btn btn-primary" href="#account">Open account settings</a>`:`<button class="btn btn-primary" id="aLog">Log in</button>`)}</div>`; const b=$("#aLog"); if(b) b.onclick=()=>R.authModal("login","Sign in with an administrator account."); return; }
   const pending=S.submissions.filter(s=>s.state==="pending"), reports=S.reports.filter(r=>r.state==="open"), media=S.media.filter(m=>m.status==="pending");
   R.adminLink();
-  const tabs=[["queue","Approval queue",pending.length],["events","Events"],["tables","Table bookings"],["cats","Categories"],["orgs","Organizers"],["users","Users",S.users.length],["reports","Reports and messages",reports.length],["media","Media moderation",media.length],["featured","Featured and trending"],["analytics","Site analytics"],["seo","Search engine files"],["audit","Audit log"]];
+  const tabs=[["queue","Approval queue",R.pendingCount()],["events","Events"],["tables","Table bookings"],["cats","Categories"],["orgs","Organizers"],["users","Users",S.users.length],["reports","Reports and messages",reports.length],["media","Media moderation",media.length],["featured","Featured and trending"],["analytics","Site analytics"],["seo","Search engine files"],["audit","Audit log"]];
   app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">Administrator</span><h1 style="font-size:clamp(2rem,4.5vw,3rem)">Evently admin</h1></div>
    <div class="dash section" style="padding-top:20px"><nav class="side" aria-label="Admin sections">${tabs.map(([k,l,c])=>`<button data-at="${k}" aria-current="${R.adminTab===k}">${l}${c!=null?`<span class="ct">${c}</span>`:""}</button>`).join("")}</nav><div id="admBody" style="min-width:0;display:grid;gap:16px"></div></div></div>`;
   app.onclick=e=>{ const t=e.target.closest("[data-at]"); if(t){ R.adminTab=t.dataset.at; R.admin(app); } };
@@ -214,16 +233,26 @@ R.admin = function(app){
   ({queue:admQueue,events:admEvents,tables:b=>R.manageTables(b,E.allEvents(),true),cats:admCats,orgs:admOrgs,users:admUsers,reports:admReports,media:admMedia,featured:admFeatured,analytics:admAnalytics,seo:b=>R.seoFiles(b,true),audit:admAudit}[R.adminTab])(body,redo);
 };
 function admQueue(body,redo){
-  const list=S.submissions.filter(s=>s.state==="pending");
-  if(!list.length){ body.innerHTML=E.empty("The queue is clear","New event submissions from organizers appear here for review."); return; }
+  const list=S.submissions.filter(s=>s.state==="pending"), edits=S.submissions.filter(s=>s.edit&&s.edit.state==="pending");
+  if(!list.length&&!edits.length){ body.innerHTML=E.empty("The queue is clear","New event submissions from organizers appear here for review."); return; }
   body.innerHTML=list.map(s=>{ const ev=E.allEvents({includeRemoved:true}).find(x=>x.slug===s.slug) || Object.assign(E.events()[0]?{}:{}, {slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start)}); return `<div class="panel" style="grid-template-columns:110px 1fr;gap:16px"><div class="poster" style="aspect-ratio:4/5;border-radius:10px">${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl?`<img src="${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl}" alt="Poster for ${esc(s.title)}">`:E.posterSVG({slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start),area:s.city},{text:false})}</div>
     <div style="display:grid;gap:6px;min-width:0"><b>${esc(s.title)}</b><span class="small muted">${esc(E.catName(s.cat))} · ${esc(E.fDateLong(E.parseLocal(s.start)))} ${esc(E.fTime(E.parseLocal(s.start)))} · ${esc(s.venue)}, ${esc(s.city)}</span><p class="small">${esc(s.desc)}</p>
     <span class="small">Organizer: ${esc(s.organizer)} · Contact: ${esc(s.contact||"none")} · ${esc(E.priceText(s))}</span>
     ${[["tickets","Ticket prices"],["tables","Table prices"]].map(([k,l])=>E.priceRows(s,k).length?`<div style="display:grid;gap:6px"><b class="small">${l}</b>${E.priceList(s,k)}</div>`:"").join("")}
     <div style="display:flex;gap:14px;flex-wrap:wrap">${[[s.tickets&&s.tickets.url,"Ticket link"],[s.booking,"Booking link"],[s.website,"Website"],[s.videoUrl,"Video"]].map(([x,l])=>E.safeUrl(x)?`<a class="link small" target="_blank" rel="noopener" href="${E.safeUrl(x)}">${l}</a>`:"").join("")}</div>
     <textarea class="input" id="fb-${s.slug}" placeholder="Feedback for the organizer (required to reject)" style="min-height:60px"></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-approve="${s.slug}">Approve and publish</button><button class="btn btn-danger btn-sm" data-reject="${s.slug}">Reject</button></div></div></div>`; }).join("");
-  body.onclick=e=>{ const a=e.target.closest("[data-approve]"); const r=e.target.closest("[data-reject]"); const slug=(a||r||{}).dataset; if(!a&&!r) return; const s=S.submissions.find(x=>x.slug===(a?a.dataset.approve:r.dataset.reject)); const fb=$("#fb-"+s.slug).value.trim();
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-approve="${s.slug}">Approve and publish</button><button class="btn btn-danger btn-sm" data-reject="${s.slug}">Reject</button></div></div></div>`; }).join("")+edits.map(s=>`<div class="panel"><div><span class="pill pending">Changes to a live event</span></div><b>${esc(s.title)}</b><span class="small muted">From ${esc(s.organizer)}. The approved version stays on the site until you decide. <a class="link" href="#event-${s.slug}">See the live event</a></span>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Now</th><th>New</th></tr></thead><tbody>${editDiff(s).map(([l,a,b])=>`<tr><td><b class="small">${l}</b></td><td class="small" style="overflow-wrap:anywhere">${a||"None"}</td><td class="small" style="overflow-wrap:anywhere">${b||"None"}</td></tr>`).join("")}</tbody></table></div>
+    <textarea class="input" id="fb-${s.slug}" placeholder="Feedback for the organizer (required to reject)" style="min-height:60px"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-eok="${s.slug}">Approve changes</button><button class="btn btn-danger btn-sm" data-eno="${s.slug}">Reject changes</button></div></div>`).join("");
+  body.onclick=e=>{ const eb=e.target.closest("[data-eok],[data-eno]");
+    if(eb){ const s=S.submissions.find(x=>x.slug===(eb.dataset.eok||eb.dataset.eno)), ed=s.edit, note=$("#fb-"+s.slug).value.trim();
+      if(eb.dataset.eno){ if(!note){ E.toast("Add feedback so the organizer knows what to fix."); return; } ed.state="rejected"; ed.feedback=note; E.notify(s.owner,`Your changes to “${s.title}” were not approved: ${note}`,"#organizers"); E.audit("Rejected changes",s.title+" ("+note+")"); E.toast("Changes rejected. The live event stays as it was."); }
+      else { const was={start:s.start,venue:s.venue}; E.EDIT_KEYS.forEach(k=>s[k]=ed[k]); if(ed.posterId) s.posterId=ed.posterId; if(ed.posterUrl){ s.posterUrl=ed.posterUrl; s.posterId=""; } if((ed.promo||[]).length) s.promo=ed.promo; if((ed.videoIds||[]).length) s.videoIds=ed.videoIds; s.edit=null; s.applied=true; E.invalidate();
+        E.notify(s.owner,`Your changes to “${s.title}” were approved and are now live.`,"#event-"+s.slug); E.audit("Approved changes",s.title);
+        if(was.start!==s.start||was.venue!==s.venue) E.usersFollowing(s.slug).forEach(x=>E.notify(x.id,`${s.title} has changed: now ${E.fDate(E.parseLocal(s.start))}, ${E.fTime(E.parseLocal(s.start))} at ${s.venue}.`,"#event-"+s.slug,"changes")); E.toast("Changes are live"); }
+      E.persist(); redo(); return; }
+    const a=e.target.closest("[data-approve]"); const r=e.target.closest("[data-reject]"); const slug=(a||r||{}).dataset; if(!a&&!r) return; const s=S.submissions.find(x=>x.slug===(a?a.dataset.approve:r.dataset.reject)); const fb=$("#fb-"+s.slug).value.trim();
     if(a){ s.state="published"; s.feedback=fb; E.notify(s.owner,`Your event “${s.title}” was approved and is now live.`,"#event-"+s.slug); E.audit("Approved event",s.title);
       E.invalidate(); const ev=E.bySlug(s.slug); S.users.forEach(us=>{ if(us.id===s.owner) return; const ints=us.interests||[]; const hit=R.INTERESTS.filter(i=>ints.includes(i.id)).some(i=>(i.cats||[]).includes(s.cat)||(i.tags||[]).some(t=>(s.tags||[]).includes(t))); if(hit) E.notify(us.id,`New on Evently: ${s.title}, ${E.fDate(ev.startD)} at ${s.venue}.`,"#event-"+s.slug,"newMatches"); }); E.toast("Published"); }
     else { if(!fb){ E.toast("Add feedback so the organizer knows what to fix."); return; } s.state="rejected"; s.feedback=fb; E.notify(s.owner,`Your event “${s.title}” needs changes: ${fb}`,"#organizers"); E.audit("Rejected event",s.title+" ("+fb+")"); E.toast("Rejected with feedback"); }

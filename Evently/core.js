@@ -94,6 +94,8 @@ function fromSubmission(s){
   return {slug:s.slug,title:s.title,cat:s.cat,tags:s.tags||[],artists:s.artists||[],start:s.start,end:s.end,venue:s.venue,city:s.city,area:s.area,price:s.price,organizer:s.organizer,contact:s.contact,
     desc:s.desc,booking:s.booking,tickets:s.tickets&&s.tickets.url?{url:s.tickets.url,site:s.tickets.site||hostOf(s.tickets.url)}:null,website:s.website,sources:[],verify:"organizer",posterId:s.posterId,posterUrl:s.posterUrl,promo:s.promo||[],videoIds:s.videoIds||[],videoUrl:s.videoUrl,owner:s.owner,status:s.evStatus||null,statusNote:s.statusNote,community:s.community,base:0,created:s.created,lat:s.lat,lng:s.lng};
 }
+// What an organizer can change on an approved event. The changes sit in submission.edit until an admin approves them.
+const EDIT_KEYS = ["title","cat","tags","artists","start","end","venue","city","desc","price","organizer","booking","tickets","website","videoUrl","contact","community","deal"];
 const ARCHIVE_AFTER = 24*3600*1000;
 function isArchived(e, t=Date.now()){ return e.status!=="postponed" && (e.endD||e.startD).getTime()+ARCHIVE_AFTER < t; }
 function allEvents(opts={}){
@@ -334,6 +336,6 @@ async function saveFile(filename, blob){
 
 window.EV = {$,$$,esc,safeUrl,SITE,HOUR,DAY,S,persist,putBlob,delBlob,mediaURL,resizeImage,loadAllBlobs,parseLocal,kParts,kDate,kDayStart,fmt,fDate,fDateLong,fTime,ymd,toLocalInput,weekendRange,
   CATS,catName,venueInfo,hash,events,allEvents,invalidate,bySlug,status,isActive,me,viewerId,sha,counts,realCounts,score,trending,trackView,trackShare,isSaved,attendState,
-  notify,prefs,usersFollowing,reminderSweep,follows,isFollowing,toggleFollow,followSweep,tile,fold,foldCount,updateBell,audit,ugx,priceText,priceRows,priceList,statusLabel,countdownParts,miniCountdown,timeLabel,verifyBadge,I,posterArt,posterSVG,posterHTML,posterSrc,hostOf,isArchived,cloud,socialLine,
+  notify,prefs,usersFollowing,reminderSweep,follows,isFollowing,toggleFollow,followSweep,tile,fold,foldCount,updateBell,EDIT_KEYS,audit,ugx,priceText,priceRows,priceList,statusLabel,countdownParts,miniCountdown,timeLabel,verifyBadge,I,posterArt,posterSVG,posterHTML,posterSrc,hostOf,isArchived,cloud,socialLine,
   toast,modal,closeModal,copyText,eventURL,card,row,empty,skeletonGrid,setHead,saveFile,PALETTES,wrapWords,DEFAULT_SETTINGS};
 })();

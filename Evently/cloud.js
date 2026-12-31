@@ -78,14 +78,46 @@ function reportFromRow(r){
   return {id:"s"+r.id, t:ms(r.created_at), slug:r.event_slug, reason:r.reason, text:r.details||"", type:r.kind==="contact"?"contact":"report", from:r.contact||"", state:r.resolved?"resolved":"open"};
 }
 
+/* ---------- Changes to approved events, waiting for an admin (event_edits) ---------- */
+const editImages = {};
+const editRow = e => { const r = eventRow(rowFromSub(e)); ["slug","submitted_by","review","review_note","status","status_note","poster_path","updated_at"].forEach(k => delete r[k]); return r; };
+const editKey = s => s.edit ? JSON.stringify([rowFromSub(s.edit), s.edit.state, s.edit.feedback||"", s.edit.posterId||""]) : "";
+async function mergeEdits(rows){
+  for (const r of rows) {
+    const s = S.submissions.find(x => x.slug === r.slug); if (!s || s.state !== "published") continue;
+    const e = subFromRow(Object.assign({status:"scheduled"}, r.event)), edit = {state:r.review === "rejected" ? "rejected" : "pending", feedback:r.review_note||"", created:ms(r.created_at), posterUrl:""};
+    E.EDIT_KEYS.forEach(k => edit[k] = e[k]);
+    editImages[r.slug] = r.image || null;
+    if (r.image) try { edit.posterUrl = URL.createObjectURL(await (await fetch(r.image)).blob()); } catch(x) {}
+    s.edit = edit;
+  }
+}
+// Returns true when the event itself was written too.
+async function pushEdit(s){
+  const ref = db.doc("event_edits/" + s.slug), e = s.edit;
+  if (e && e.state === "pending") {
+    if (s.owner !== uid) return false;
+    if (e.posterId) editImages[s.slug] = await posterData(e);
+    await ref.set({slug:s.slug, submitted_by:uid, review:"pending", review_note:null, event:editRow(e), image:editImages[s.slug]||null, created_at:stamp()}); return false;
+  }
+  if (e) { if (isAdmin()) await ref.update({review:"rejected", review_note:e.feedback||""}); return false; }
+  const b = db.batch(); b.delete(ref);
+  if (s.applied && isAdmin()) {
+    if (editImages[s.slug]) { b.set(db.doc("posters/" + s.slug), {image:editImages[s.slug]}); s.posterPath = "posters/" + s.slug; }
+    const row = rowFromSub(s); delete row.slug; delete row.submitted_by; b.update(db.doc("events/" + s.slug), eventRow(row));
+  }
+  await b.commit(); delete editImages[s.slug]; const wrote = !!s.applied; delete s.applied; return wrote;
+}
+
 /* ---------- Snapshot of what is already in Firebase ---------- */
 function takeSnap(){
   const subs = {}; S.submissions.forEach(s => { subs[s.slug] = JSON.stringify(Object.assign(rowFromSub(s), {_poster:s.posterId||""})); });
+  const edits = {}; S.submissions.forEach(s => { if (s.edit) edits[s.slug] = editKey(s); });
   const users = {}; S.users.forEach(u => { users[u.id] = JSON.stringify([u.name,u.city,u.interests,u.publicAttendance,u.role,u.suspended]); });
   const ov = {}; Object.entries(S.overrides).forEach(([k,o]) => ov[k] = JSON.stringify(o));
   snap = {session:S.session, saved:clone(uid?S.saved[uid]||[]:[]), attend:clone(uid?S.attend[uid]||{}:{}), follows:clone(uid?S.follows[uid]||[]:[]),
     prefs:JSON.stringify(uid?S.prefs[uid]||{}:{}), unread:new Set((uid?S.notifs[uid]||[]:[]).filter(n=>!n.read).map(n=>n.id)),
-    subs, users, ov, reports:new Map(S.reports.map(r=>[r.id,r.state])), audit:S.audit.length?S.audit[0].t:0};
+    subs, edits, users, ov, reports:new Map(S.reports.map(r=>[r.id,r.state])), audit:S.audit.length?S.audit[0].t:0};
 }
 
 /* ---------- Pull ---------- */
@@ -130,12 +162,13 @@ async function pullUser(){
   const prof = userFromProfile(p), admin = prof.role === "admin";
   S.users = [prof]; S.session = uid;
   S.prefs[uid] = p.prefs || {}; seen = p.seen || {};
-  const [at, no, subs] = await Promise.all([
+  const [at, no, subs, edits] = await Promise.all([
     docs(db.collection("attendance").where("uid", "==", uid)),
     docs(ref.collection("notifications").orderBy("created_at", "desc").limit(80)),
-    docs(admin ? db.collection("events").where("house", "==", false) : db.collection("events").where("submitted_by", "==", uid))]);
+    docs(admin ? db.collection("events").where("house", "==", false) : db.collection("events").where("submitted_by", "==", uid)),
+    docs(admin ? db.collection("event_edits") : db.collection("event_edits").where("submitted_by", "==", uid)).catch(e => { console.warn("[Evently] edits:", e.message); return []; })]);
   try { await withTimeout(loadPosters(subs), 3000); } catch(e) {}
-  mergeSubs(subs);
+  mergeSubs(subs); await mergeEdits(edits);
   S.saved[uid] = p.saves || [];
   S.attend[uid] = {}; at.forEach(x => S.attend[uid][x.slug] = x.kind);
   // Places followed before signing in are added to the account.
@@ -174,7 +207,7 @@ const eventState = e => ({t:e.startD.getTime(), v:e.venue, s:e.status||""});
 function seenNow(){
   const now = {ev:{}, sub:{}, fol:[]};
   [...new Set([...(S.saved[uid]||[]), ...Object.keys(S.attend[uid]||{})])].sort().forEach(slug => { const e = E.bySlug(slug); if (e && e.start) now.ev[slug] = eventState(e); });
-  S.submissions.filter(s => s.owner === uid).forEach(s => now.sub[s.slug] = s.state);
+  S.submissions.filter(s => s.owner === uid).forEach(s => now.sub[s.slug] = s.state + (s.edit ? "+" + s.edit.state : ""));
   now.fol = E.events().filter(e => (S.follows[uid]||[]).includes(e.venue) && E.isActive(e)).map(e => e.slug).sort();
   return now;
 }
@@ -194,7 +227,11 @@ async function catchUp(admin){
   const known = new Set([...(was.fol||[]), ...Object.keys((S.seenAt||{})[uid]||{})]);
   now.fol.map(E.bySlug).forEach(e => {
     if (was.fol && !known.has(e.slug) && e.owner !== uid) say("newMatches", `New at ${e.venue}: ${e.title}, ${when(e)}.`, "#event-" + e.slug); });
-  S.submissions.filter(s => s.owner === uid).forEach(s => { const old = (was.sub||{})[s.slug]; if (!old || old === s.state || admin) return;
+  S.submissions.filter(s => s.owner === uid).forEach(s => { const old = (was.sub||{})[s.slug], cur = now.sub[s.slug]; if (!old || old === cur || admin) return;
+    if (old.startsWith("published")) {
+      if (cur === "published" && old === "published+pending") say("", `Your changes to “${s.title}” were approved and are now live.`, "#event-" + s.slug);
+      if (cur === "published+rejected") say("", `Your changes to “${s.title}” were not approved: ${s.edit.feedback}`, "#organizers");
+      return; }
     if (s.state === "published") say("", `Your event “${s.title}” was approved and is now live.`, "#event-" + s.slug);
     if (s.state === "rejected") say("", `Your event “${s.title}” needs changes: ${s.feedback}`, "#organizers"); });
   if (!news.length && sameSeen(now, was)) return;
@@ -230,6 +267,7 @@ async function wipeMember(id, saves){
   for (const slug of saves) { const b = db.batch(); if (id === uid) b.update(me, {saves:F().FieldValue.arrayRemove(slug)}); tally(b, slug, {f:-1}); await b.commit(); }
   for (const r of await docs(db.collection("reviews").where("uid", "==", id))) await db.doc("reviews/" + r.id).delete();
   for (const n of await docs(me.collection("notifications"))) await me.collection("notifications").doc(n.id).delete();
+  for (const e of await docs(db.collection("event_edits").where("submitted_by", "==", id))) await db.doc("event_edits/" + e.id).delete();
   await me.delete();
 }
 // Keeps the name and visibility shown on a member's public entries in step with their account.
@@ -288,6 +326,7 @@ async function pushAll(){
   for (const s of S.submissions) {
     subSlugs.add(s.slug);
     if (s.owner !== uid && !isAdmin()) continue;
+    if (editKey(s) !== (snap.edits[s.slug]||"")) { let wrote = false; await run("event changes", async () => { wrote = await pushEdit(s); }); if (wrote) continue; }
     if (snap.subs[s.slug] === JSON.stringify(Object.assign(rowFromSub(s), {_poster:s.posterId||""}))) continue;
     await run(snap.subs[s.slug] ? "update event" : "submit", async () => {
       const b = db.batch(), ref = db.doc("events/" + s.slug), old = snap.subs[s.slug] ? JSON.parse(snap.subs[s.slug]) : null;
@@ -298,7 +337,9 @@ async function pushAll(){
       else {
         // Only an admin decides a review. Editing a rejected event sends it back to the queue.
         if (!isAdmin()) { const again = old.review === "rejected"; row.review = again ? "pending" : old.review; row.review_note = again ? null : old.review_note; }
-        delete row.slug; delete row.submitted_by; b.update(ref, eventRow(row));
+        delete row.slug; delete row.submitted_by;
+        // An approved event's organizer can only change its status directly. Everything else goes through event_edits.
+        b.update(ref, !isAdmin() && old.review === "approved" ? {status:row.status, status_note:row.status_note, updated_at:stamp()} : eventRow(row));
       }
       await b.commit(); if (s.posterPath) s._posterFor = s.posterId; });
   }
