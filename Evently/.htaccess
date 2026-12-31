@@ -23,6 +23,8 @@ DirectoryIndex index.html
   Require all granted
 </Files>
 
+AddType application/manifest+json .webmanifest
+
 <IfModule mod_headers.c>
   <FilesMatch "\.(webp|jpg|jpeg|png)$">
     Header set Cache-Control "public, max-age=604800"

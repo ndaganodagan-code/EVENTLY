@@ -430,7 +430,8 @@ async function loadReviews(box, ev){
     const btn=f.querySelector(".btn-primary"); btn.disabled=true; const ok=await RV.save(ev.slug,pick,$("#rvT",box).value.trim().slice(0,600)); btn.disabled=false;
     if(ok){ E.toast(mine?"Review updated":"Thanks for rating this event"); loadReviews(box,ev); } };
 }
-function requireLogin(what){ if(E.me()) return true; R.authModal("login", `Sign in to ${what}.`); return false; }
+// Changes made without a connection would be replaced by the account's saved copy at the next visit, so they wait for internet.
+function requireLogin(what){ if(navigator.onLine===false && !E.cloud()){ E.toast(`Connect to the internet to ${what}.`); return false; } if(E.me()) return true; R.authModal("login", `Sign in to ${what}.`); return false; }
 R.requireLogin=requireLogin;
 
 /* ---------- Weekend planner ---------- */
