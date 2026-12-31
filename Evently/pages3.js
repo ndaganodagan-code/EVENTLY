@@ -37,7 +37,7 @@ R.orgTab="overview"; R.orgRange=14; R.orgEvent="";
 R.organizers = function(app){
   E.setHead("For organizers: list your event on Evently","List your events on Evently for free. Reach people looking for concerts, parties and nightlife in Uganda, share posters, and track views and interest.");
   const u=E.me();
-  if(!u){ app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">For organizers</span><h1>Fill the room.<br>List it on Evently.</h1><p class="muted" style="font-size:1.05rem">Free event listings for concerts, parties, bar nights, festivals, comedy and more. Keep your own booking link, or sell tickets on Evently once your event is approved.</p>
+  if(!u){ app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">For organizers</span><h1>Fill the room.<br>List it on Evently.</h1><p class="muted" style="font-size:1.05rem">Free event listings for concerts, parties, bar nights, festivals, comedy and more. Let Evently sell your tickets, or keep your own ticket link.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-primary" id="oReg">Create an organizer account</button><button class="btn btn-ghost" id="oLog">Log in</button></div></div>
       <div class="grid section">${[["Submit in minutes","Name, date, venue, poster and your booking link. Our moderators approve listings, usually the same day."],["Share everywhere","One-tap WhatsApp sharing and ready-made posters for Instagram, WhatsApp Status and Facebook, each with a QR code."],["See what's working","Views, unique visitors, shares, saves and attendance interest, with traffic sources and date filters."],["Keep it accurate","Change dates, swap posters, or cancel. People who saved your event are notified automatically."]].map(([h,p])=>`<div class="panel"><h3>${h}</h3><p class="small muted">${p}</p></div>`).join("")}</div></div>`;
     $("#oReg").onclick=()=>R.authModal("register","Create an account to submit events."); $("#oLog").onclick=()=>R.authModal("login"); return; }
@@ -71,13 +71,15 @@ function orgOverview(body,u,mine){
   body.onclick=e=>{ const r=e.target.closest("[data-or]"); if(r){ R.orgRange=+r.dataset.or; orgOverview(body,u,mine); } };
 }
 const slugify=s=>s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+// What the admin sees about who sells the tickets.
+const sellText=x=>{ const p=x.price||{}, l=E.priceRows(x,"tickets").filter(r=>r.qty); return p.free?"":p.sell==="evently"?`Evently${l.length?`: ${l.map(r=>`${Number(r.qty).toLocaleString("en-US")} ${esc(r.name)}`).join(", ")}`:""}`:x.tickets?"The organizer's own link":"Not online"; };
 /* Changes to an approved event wait for an admin. This lists what is different, as [label, now, new] rows of HTML. */
 function editDiff(s){
   const e=s.edit, when=t=>t?`${E.fDate(E.parseLocal(t))}, ${E.fTime(E.parseLocal(t))}`:"", link=x=>x||"", list=a=>(a||[]).join(", ");
   const price=x=>`${esc(E.priceText(x))}${E.priceList(x,"tickets")}${E.priceRows(x,"tables").length?`<b class="small">Tables</b>${E.priceList(x,"tables")}`:""}`;
   const deal=d=>d?[d.kind,d.title,d.desc,d.until?"until "+when(d.until):""].filter(Boolean).join(" · "):"";
   const rows=[["Event name",esc(s.title),esc(e.title)],["Category",esc(E.catName(s.cat)),esc(E.catName(e.cat))],["Organizer",esc(s.organizer),esc(e.organizer)],["Starts",esc(when(s.start)),esc(when(e.start))],["Ends",esc(when(s.end)),esc(when(e.end))],
-    ["Venue",esc(s.venue),esc(e.venue)],["City",esc(s.city),esc(e.city)],["Description",esc(s.desc),esc(e.desc)],["Lineup",esc(list(s.artists)),esc(list(e.artists))],["Tags",esc(list(s.tags)),esc(list(e.tags))],["Prices",price(s),price(e)],
+    ["Venue",esc(s.venue),esc(e.venue)],["City",esc(s.city),esc(e.city)],["Description",esc(s.desc),esc(e.desc)],["Lineup",esc(list(s.artists)),esc(list(e.artists))],["Tags",esc(list(s.tags)),esc(list(e.tags))],["Prices",price(s),price(e)],["Tickets sold by",sellText(s),sellText(e)],
     ["Booking link",esc(link(s.booking)),esc(link(e.booking))],["Ticket link",esc(link((s.tickets||{}).url)),esc(link((e.tickets||{}).url))],["Website",esc(link(s.website)),esc(link(e.website))],["Video link",esc(link(s.videoUrl)),esc(link(e.videoUrl))],
     ["Contact",esc(s.contact||""),esc(e.contact||"")],["Attendee photos",s.community?"Allowed":"Off",e.community?"Allowed":"Off"],["Promotion",esc(deal(s.deal)),esc(deal(e.deal))]].filter(r=>r[1]!==r[2]);
   const img=x=>{ const url=(x.posterId&&E.mediaURL(x.posterId))||x.posterUrl; return url?`<img src="${url}" alt="" style="width:110px;border-radius:8px">`:""; };
@@ -109,14 +111,17 @@ function orgForm(body,u,mine,editSlug){
      <div class="field"><label for="fTags">Tags</label><input class="input" id="fTags" placeholder="afrobeats, bar night" value="${s?esc((s.tags||[]).join(", ")):""}"></div>
      <h4 class="f-sec full">Entry and prices</h4>
      <div class="field"><span class="small" style="font-weight:600">Entry</span><div class="seg" role="group"><button type="button" data-pt="free" aria-pressed="${!!(s&&s.price&&s.price.free)}">Free</button><button type="button" data-pt="paid" aria-pressed="${!(s&&s.price&&s.price.free)}">Paid</button></div></div>
-     <div class="price-box full" id="priceF"><div><b class="small">Ticket prices</b><p class="tiny muted">One line for each type, such as Ordinary, VIP or Early bird. Shown for information, people don't pay on Evently.</p></div>
-       <div class="price-rows" id="tkRows"></div><button type="button" class="btn btn-ghost btn-sm" data-addrow="tickets" style="justify-self:start">Add another ticket type</button></div>
+     <div class="price-box full" id="priceF"><div><b class="small">Who sells the tickets?</b></div>
+       <div class="sell-opts" role="group" aria-label="Who sells the tickets">${[["evently","Evently","Buyers pay with mobile money and get a QR ticket by email. You scan it at the door."],["link","My own ticket link","People buy on your ticketing site."],["door","Not online","People pay at the entrance."]].map(([k,n,d])=>`<button type="button" data-sell="${k}" aria-pressed="false"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+       <div class="field" id="linkF"><label for="fTk">Your ticket link</label><input class="input" id="fTk" type="url" placeholder="https:// your ticket page" value="${s&&s.tickets?esc(s.tickets.url):""}"></div>
+       <p class="notice" id="soldF" hidden>${I.info}<span>Change prices and amounts under Tickets in your dashboard.</span></p>
+       <div id="rowsF" style="display:grid;gap:10px"><div><b class="small">Ticket prices</b><p class="tiny muted" id="rowsH"></p></div>
+       <div class="price-rows" id="tkRows"></div><button type="button" class="btn btn-ghost btn-sm" data-addrow="tickets" style="justify-self:start">Add another ticket type</button></div></div>
      <div class="price-box full"><label class="check"><input type="checkbox" id="fHasT"> This event has tables people can reserve</label>
        <div id="tableF" style="display:grid;gap:10px"><p class="tiny muted">For bars, lounges and clubs. Add each kind of table with its price. Guests reserve through your public contact, so fill that in below.</p>
        <div class="price-rows" id="tbRows"></div><button type="button" class="btn btn-ghost btn-sm" data-addrow="tables" style="justify-self:start">Add another table</button></div></div>
      <h4 class="f-sec full">Links and contact</h4>
      <div class="field"><label for="fB">Official booking link</label><input class="input" id="fB" type="url" placeholder="https://" value="${v("booking")}"></div>
-     <div class="field"><label for="fTk">Online ticket link (optional)</label><input class="input" id="fTk" type="url" placeholder="https:// your ticket seller page" value="${s&&s.tickets?esc(s.tickets.url):""}"></div>
      <div class="field"><label for="fW">Event website</label><input class="input" id="fW" type="url" placeholder="https://" value="${v("website")}"></div>
      <div class="field full"><label for="fCt">Public contact (phone or email)</label><input class="input" id="fCt" maxlength="80" value="${v("contact")}"></div>
      <h4 class="f-sec full">Poster and videos</h4>
@@ -131,11 +136,14 @@ function orgForm(body,u,mine,editSlug){
     <div class="err" id="fErr" role="alert"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="submit">${editSlug&&s.state==="published"&&!held?"Save changes":held?"Send changes for approval":"Submit for approval"}</button>${editSlug?`<button type="button" class="btn btn-ghost" data-act="cancel-edit">Cancel</button>`:""}</div>
   </form>`;
+  // Who sells the tickets: "evently", "link" (the organizer's own page) or "door". Once Evently sells for a live event, the Tickets page is where prices change.
+  const wasSell=s&&s.price&&!s.price.free?s.price.sell||(s.tickets?"link":"door"):"", selling=!!real && real.state==="published" && (real.price||{}).sell==="evently"; let sell=wasSell, canSell=wasSell==="evently";
   // Ticket and table price lines
   const LIMIT={tickets:8,tables:10}, box={tickets:$("#tkRows"),tables:$("#tbRows")};
   const addRow=(k,r={})=>{ const t=k==="tables", d=document.createElement("div"); d.className="price-row"+(t?" with-seats":"");
-    d.innerHTML=`<input class="input" data-k="name" maxlength="40" aria-label="${t?"Table name":"Ticket type"}" placeholder="${t?"e.g. VIP table":"e.g. Ordinary"}" value="${esc(r.name||"")}">${t?`<input class="input" data-k="seats" inputmode="numeric" maxlength="3" aria-label="Seats" placeholder="Seats" value="${esc(r.seats||"")}">`:""}<input class="input" data-k="price" inputmode="numeric" maxlength="13" aria-label="Price in UGX" placeholder="Price, UGX" value="${esc(r.price?Number(r.price).toLocaleString("en-US"):"")}"><button type="button" class="icon-btn" data-delrow aria-label="Remove this line">${I.x}</button>`;
-    box[k].appendChild(d); limit(k); return d; };
+    d.innerHTML=`<input class="input" data-k="name" maxlength="40" aria-label="${t?"Table name":"Ticket type"}" placeholder="${t?"e.g. VIP table":"e.g. Ordinary"}" value="${esc(r.name||"")}">${t?`<input class="input" data-k="seats" inputmode="numeric" maxlength="3" aria-label="Seats" placeholder="Seats" value="${esc(r.seats||"")}">`:""}<input class="input" data-k="price" inputmode="numeric" maxlength="13" aria-label="Price in UGX" placeholder="Price, UGX" value="${esc(r.price?Number(r.price).toLocaleString("en-US"):"")}">${t?"":`<input class="input" data-k="qty" inputmode="numeric" maxlength="6" aria-label="How many to sell" placeholder="How many" value="${esc(r.qty||"")}" hidden>`}<button type="button" class="icon-btn" data-delrow aria-label="Remove this line">${I.x}</button>`;
+    box[k].appendChild(d); limit(k); if(!t) showQty(); return d; };
+  const showQty=()=>[...box.tickets.children].forEach(d=>{ const on=sell==="evently"; d.classList.toggle("with-qty",on); d.querySelector("[data-k=qty]").hidden=!on; });
   const limit=k=>{ body.querySelector(`[data-addrow=${k}]`).hidden=box[k].children.length>=LIMIT[k]; };
   const num=x=>/^[\d,.\s]+$/.test(x)?+x.replace(/\.00?$/,"").replace(/[^\d]/g,""):0;
   const readRows=(k,problems)=>{ const out=[], t=k==="tables";
@@ -144,9 +152,17 @@ function orgForm(body,u,mine,editSlug){
       if(t&&!name) problems.push("Name each table, for example VIP table.");
       if(p<500||p>1e8) problems.push(`Enter the price of ${label} in UGX, at least 500.`);
       if(t&&(n<1||n>100)) problems.push(`Enter how many people ${label} seats, from 1 to 100.`);
-      out.push(t?{name,seats:n,price:p}:{name:name||"Entry",price:p}); }); return out; };
+      const own=!t&&sell==="evently", q=own?num(g("qty")):0;
+      if(own&&name.length<2) problems.push("Name each ticket, for example Ordinary.");
+      if(own&&p>5e6) problems.push(`The highest price for ${label} is UGX 5,000,000.`);
+      if(own&&(q<1||q>50000)) problems.push(`Enter how many of ${label} Evently should sell, from 1 to 50,000.`);
+      out.push(t?{name,seats:n,price:p}:Object.assign({name:name||"Entry",price:p},own?{qty:q}:{})); }); return out; };
   const had=k=>E.priceRows(s,k); const oldTk=had("tickets").length?had("tickets"):s&&s.price&&s.price.from?[{name:"Entry",price:s.price.from}]:[{}];
   oldTk.forEach(r=>addRow("tickets",r)); (had("tables").length?had("tables"):[{}]).forEach(r=>addRow("tables",r));
+  const showSell=()=>{ body.querySelectorAll("[data-sell]").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.sell===sell); if(b.dataset.sell==="evently") b.hidden=!canSell; });
+    $("#linkF").hidden=sell!=="link"; const kept=selling&&sell==="evently"; $("#soldF").hidden=!kept; $("#rowsF").hidden=kept; $("#rowsH").textContent=sell==="evently"?"One line for each type, such as Ordinary or VIP, with how many to sell. Evently collects the money and settles it with you.":"One line for each type, such as Ordinary, VIP or Early bird. Shown for information."; showQty(); };
+  body.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{ sell=b.dataset.sell; showSell(); }); showSell();
+  if(E.cloud()) window.EVCLOUD.tickets.status().then(st=>{ if(st.on&&(st.live||u.role==="admin")&&$("#evF")){ canSell=true; showSell(); } });
   const hasT=$("#fHasT"), showT=on=>{ hasT.checked=on; $("#tableF").hidden=!on; };
   let tSet=!!editSlug; showT(had("tables").length>0 || (!editSlug && $("#fC").value==="nightlife"));
   hasT.onchange=()=>{ tSet=true; showT(hasT.checked); };
@@ -166,11 +182,14 @@ function orgForm(body,u,mine,editSlug){
     if(en && st && E.parseLocal(en)<=E.parseLocal(st)) problems.push("The end time must be after the start.");
     if(ven.length<3) problems.push("Add a venue.");
     if(d.length<40) problems.push("Write a description of at least 40 characters.");
-    const tk=$("#fTk").value.trim();
+    if(paid && !sell && canSell) problems.push("Choose who sells the tickets.");
+    const how=sell||"door", tk=paid&&how==="link"?$("#fTk").value.trim():"", keep=selling&&paid&&how==="evently";
+    if(paid && how==="link" && !tk) problems.push("Add your ticket link, or choose another way to sell tickets.");
     [[tk,"ticket link"],[bk,"booking link"],[ws,"website"],[vu,"video link"]].forEach(([x,l])=>{ if(x && !/^https:\/\/[^\s]+\.[^\s]+/.test(x)) problems.push(`The ${l} must start with https://`); });
-    const tix=paid?readRows("tickets",problems):[], tbl=hasT.checked?readRows("tables",problems):[];
+    const tix=keep?E.priceRows(real,"tickets"):paid?readRows("tickets",problems):[], tbl=hasT.checked?readRows("tables",problems):[];
     if(tbl.length && !$("#fCt").value.trim()) problems.push("Add a public contact so guests can reserve a table.");
-    const price=paid?(tix.length?{from:Math.min(...tix.map(r=>r.price)),tickets:tix}:{note:"Paid entry. Price not stated."}):{free:true}; if(tbl.length) price.tables=tbl;
+    if(paid && how==="evently" && !tix.length) problems.push("Add at least one ticket for Evently to sell.");
+    const price=paid?(tix.length?{from:Math.min(...tix.map(r=>r.price)),tickets:tix}:{note:"Paid entry. Price not stated."}):{free:true}; if(paid) price.sell=how; if(tbl.length) price.tables=tbl;
     if(/(.)\1{9,}/.test(t+d) || (d.match(/https?:\/\//g)||[]).length>3) problems.push("This looks like spam. Remove repeated characters or extra links.");
     if(!editSlug){ const recent=S.submissions.filter(x=>x.owner===u.id && Date.now()-x.created<3600e3).length; if(recent>=5) problems.push("You've submitted 5 events in the last hour. Please wait before submitting more."); }
     if(problems.length){ err.innerHTML=problems.map(esc).join("<br>"); return; }
@@ -252,7 +271,7 @@ function admQueue(body,redo){
   if(!list.length&&!edits.length){ body.innerHTML=E.empty("The queue is clear","New event submissions from organizers appear here for review."); return; }
   body.innerHTML=list.map(s=>{ const ev=E.allEvents({includeRemoved:true}).find(x=>x.slug===s.slug) || Object.assign(E.events()[0]?{}:{}, {slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start)}); return `<div class="panel q-card"><div class="poster">${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl?`<img src="${(s.posterId&&E.mediaURL(s.posterId))||s.posterUrl}" alt="Poster for ${esc(s.title)}">`:E.posterSVG({slug:s.slug,title:s.title,cat:s.cat,startD:E.parseLocal(s.start),area:s.city},{text:false})}</div>
     <div class="q-head"><h3>${esc(s.title)}</h3><span class="small muted">${esc(E.catName(s.cat))}<br>${esc(E.fDate(E.parseLocal(s.start)))}, ${esc(E.fTime(E.parseLocal(s.start)))}<br>${esc(s.venue)}, ${esc(s.city)}</span></div><div class="q-body"><p class="small">${esc(s.desc)}</p>
-    <span class="small"><b>Organizer:</b> ${esc(s.organizer)}<br><b>Contact:</b> ${esc(s.contact||"none")}<br><b>Entry:</b> ${esc(E.priceText(s))}</span>
+    <span class="small"><b>Organizer:</b> ${esc(s.organizer)}<br><b>Contact:</b> ${esc(s.contact||"none")}<br><b>Entry:</b> ${esc(E.priceText(s))}${(s.price||{}).free?"":`<br><b>Tickets sold by:</b> ${sellText(s)}`}</span>
     ${[["tickets","Ticket prices"],["tables","Table prices"]].map(([k,l])=>E.priceRows(s,k).length?`<div style="display:grid;gap:6px"><b class="small">${l}</b>${E.priceList(s,k)}</div>`:"").join("")}
     <div style="display:flex;gap:14px;flex-wrap:wrap">${[[s.tickets&&s.tickets.url,"Ticket link"],[s.booking,"Booking link"],[s.website,"Website"],[s.videoUrl,"Video"]].map(([x,l])=>E.safeUrl(x)?`<a class="link small" target="_blank" rel="noopener" href="${E.safeUrl(x)}">${l}</a>`:"").join("")}</div>
     <textarea class="input" id="fb-${s.slug}" placeholder="Feedback for the organizer (required to reject)" style="min-height:60px"></textarea>

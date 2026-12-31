@@ -106,7 +106,17 @@ async function pushEdit(s){
     if (editImages[s.slug]) { b.set(db.doc("posters/" + s.slug), {image:editImages[s.slug]}); s.posterPath = "posters/" + s.slug; }
     const row = rowFromSub(s); delete row.slug; delete row.submitted_by; b.update(db.doc("events/" + s.slug), eventRow(row));
   }
-  await b.commit(); delete editImages[s.slug]; const wrote = !!s.applied; delete s.applied; return wrote;
+  await b.commit(); if (s.applied && isAdmin()) await syncTickets(s.slug, (JSON.parse(snap.subs[s.slug]||"{}")).price, s.price); delete editImages[s.slug]; const wrote = !!s.applied; delete s.applied; return wrote;
+}
+
+// An organizer who chose "Evently sells the tickets" gets them on sale when an admin approves the event. Choosing something else later takes them off sale.
+// Prices and amounts after that change on the Tickets page.
+async function syncTickets(slug, was, now){
+  const on = (now || {}).sell === "evently", before = (was || {}).sell === "evently"; if (on === before) return;
+  const have = await docs(db.collection("ticket_types").where("event_slug", "==", slug)), b = db.batch();
+  if (!on || have.length) have.forEach(t => { if (t.active !== on) b.update(db.doc("ticket_types/" + t.id), {active:on}); });
+  else E.priceRows({price:now}, "tickets").forEach((r, i) => b.set(db.doc(`ticket_types/${slug}__${i}`), {event_slug:slug, name:r.name, details:"", price:+r.price, quantity:+r.qty, max_per_order:10, active:true, created_at:stamp()}));
+  await b.commit();
 }
 
 /* ---------- Snapshot of what is already in Firebase ---------- */
@@ -343,6 +353,7 @@ async function pushAll(){
         b.update(ref, !isAdmin() && old.review === "approved" ? {status:row.status, status_note:row.status_note, updated_at:stamp()} : eventRow(row));
       }
       await b.commit(); if (s.posterPath) s._posterFor = s.posterId;
+      if (old && isAdmin() && row.review === "approved") await syncTickets(s.slug, old.review === "approved" ? old.price : null, row.price);
       if (old && isAdmin() && old.review !== "approved" && row.review === "approved") alertNew([{slug:s.slug, title:s.title, venue:s.venue, at:row.start_at}]).catch(e => console.warn("[Evently] new event alert:", e.message)); });
   }
   for (const slug of Object.keys(snap.subs)) if (!subSlugs.has(slug)) await run("withdraw", async () => { if (JSON.parse(snap.subs[slug]).poster_path) await db.doc("posters/" + slug).delete(); await db.doc("events/" + slug).delete(); });
