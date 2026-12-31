@@ -304,7 +304,7 @@ R.event = function(app, slug, src){
           <div class="fact"><span class="ic">${I.cal}</span><div><b>${esc(E.fDateLong(ev.startD))}</b><div class="small muted">${ev.isRecurring?"Every "+E.fmt(ev.startD,{weekday:"long"})+". Next date shown. ":""}${E.fmt(ev.endD,{day:"numeric"})!==E.fmt(ev.startD,{day:"numeric"})&&!ev.endAssumed?"Until "+esc(E.fDateLong(ev.endD)):""}</div></div></div>
           <div class="fact"><span class="ic">${I.clock}</span><div><b>${esc(E.timeLabel(ev))}</b><div class="small muted">East Africa Time${ev.endAssumed?". End time not listed":", ends "+esc(E.fTime(ev.endD))}</div></div></div>
           <div class="fact"><span class="ic">${I.pin}</span><div><b>${esc(ev.venue)}</b><div class="small muted">${esc([ev.area!==ev.city?ev.area:"",ev.city].filter(Boolean).join(", "))} · <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapQ}">Open in Maps</a></div><button class="btn btn-ghost btn-sm follow-btn" data-follow="${esc(ev.venue)}" aria-pressed="${E.isFollowing(ev.venue)}">${E.isFollowing(ev.venue)?I.check+" Following this place":I.bell+" Follow this place"}</button></div></div>
-          <div class="fact"><span class="ic">${I.star}</span><div><b>${esc(E.priceText(ev))}</b><div class="small muted">${esc(ev.price&&ev.price.note||"Price information from the organizer. Evently does not sell tickets.")}</div></div></div>
+          <div class="fact"><span class="ic">${I.star}</span><div><b>${esc(E.priceText(ev))}</b><div class="small muted" id="noSell">${esc(ev.price&&ev.price.note||"Price information from the organizer.")}</div></div></div>
         </div>
         ${st==="upcoming"?`<p class="starts-in" data-bigcd="${slug}"></p>`:""}
         ${c.saves+c.interested+c.going>0?`<p class="small muted counts-line">${[c.saves?`<b>${c.saves}</b> like${c.saves===1?"":"s"}`:"",c.going?`<b>${c.going}</b> going`:"",c.interested?`<b>${c.interested}</b> interested`:""].filter(Boolean).join(" · ")}</p>`:""}
@@ -316,12 +316,14 @@ R.event = function(app, slug, src){
           <a class="btn btn-ghost" href="#poster-${slug}">${I.img} Make a poster</a>
         </div>
         ${att?`<label class="check small"><input type="checkbox" id="pubAtt" ${u&&u.publicAttendance?"checked":""}> Show my party name on events I'm going to</label>`:""}
-        ${ev.tickets&&E.safeUrl(ev.tickets.url)&&E.isActive(ev)?`<a class="btn btn-primary" target="_blank" rel="noopener" href="${E.safeUrl(ev.tickets.url)}" data-tix="${esc(slug)}">${I.ext} Buy tickets on ${esc(ev.tickets.site||E.hostOf(ev.tickets.url))}</a>${ev.tickets.note?`<p class="tiny muted" style="margin-top:-8px">${esc(ev.tickets.note)}</p>`:""}`:""}${ev.ticketsNote&&E.isActive(ev)?`<p class="small" style="margin:0"><b>Tickets:</b> ${esc(ev.ticketsNote)}</p>`:""}${E.safeUrl(ev.booking)?`<a class="btn btn-dark" target="_blank" rel="noopener" href="${E.safeUrl(ev.booking)}">${I.ext} Official event and booking page</a><p class="tiny muted" style="margin-top:-8px">Links open the organizer's or ticket seller's own site. Evently does not sell tickets.</p>`:""}
+        <button class="btn btn-primary" id="buyTop" hidden>Buy tickets</button>
+        ${ev.tickets&&E.safeUrl(ev.tickets.url)&&E.isActive(ev)?`<a class="btn btn-primary" target="_blank" rel="noopener" href="${E.safeUrl(ev.tickets.url)}" data-tix="${esc(slug)}">${I.ext} Buy tickets on ${esc(ev.tickets.site||E.hostOf(ev.tickets.url))}</a>${ev.tickets.note?`<p class="tiny muted" style="margin-top:-8px">${esc(ev.tickets.note)}</p>`:""}`:""}${ev.ticketsNote&&E.isActive(ev)?`<p class="small" style="margin:0"><b>Tickets:</b> ${esc(ev.ticketsNote)}</p>`:""}${E.safeUrl(ev.booking)?`<a class="btn btn-dark" target="_blank" rel="noopener" href="${E.safeUrl(ev.booking)}">${I.ext} Official event and booking page</a><p class="tiny muted" style="margin-top:-8px">This link opens the organizer's or ticket seller's own site.</p>`:""}
       </div>
     </div>
     <div class="two-col">
       <div style="display:grid;gap:28px;min-width:0">
-        ${E.priceRows(ev,"tickets").length?`<section style="display:grid;gap:12px"><h2>Ticket prices</h2>${E.priceList(ev,"tickets")}</section>`:""}
+        <div id="ticketsBox" hidden></div>
+        ${E.priceRows(ev,"tickets").length?`<section id="ticketPrices" style="display:grid;gap:12px"><h2>Ticket prices</h2>${E.priceList(ev,"tickets")}</section>`:""}
         <div id="tablesBox" hidden></div>
         ${E.priceRows(ev,"tables").length?`<section id="tablePrices" style="display:grid;gap:12px"><h2>Table prices</h2>${E.priceList(ev,"tables")}<p class="small muted">${ev.contact?`To reserve a table, contact the organizer: <span style="user-select:all">${esc(ev.contact)}</span>`:"To reserve a table, contact the organizer or the venue."}</p></section>`:""}
         <section class="prose"><h2>About this event</h2><p>${esc(ev.desc)}</p>${(ev.artists||[]).length?`<h3>Lineup</h3><div class="chips">${ev.artists.map(a=>`<span class="chip">${esc(a)}</span>`).join("")}</div>`:""}</section>
@@ -353,6 +355,7 @@ R.event = function(app, slug, src){
     const mv=e.target.closest("[data-view-media]"); if(mv){ viewer(gallery,+mv.dataset.viewMedia); }
   };
   const pa=$("#pubAtt"); if(pa) pa.onchange=()=>{ const uu=E.me(); if(uu){ uu.publicAttendance=pa.checked; E.persist(); E.toast(pa.checked?"Your party name shows on events":"Your party name is hidden"); R.event(app,slug,"internal"); } };
+  R.eventTickets($("#ticketsBox"), ev);
   R.eventTables($("#tablesBox"), ev);
   const rb=$("#reviewsBox"); if(rb) loadReviews(rb, ev);
   $("#shareBtn").onclick=()=>shareModal(ev);

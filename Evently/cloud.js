@@ -431,6 +431,38 @@ C.tables = {
   admin: async (id, action) => (await bookingCall({action, booking:id})).error || ""
 };
 
+/* ---------- Tickets: sold by api/tickets.js, which alone can write orders and tickets ---------- */
+const TICKETS_API = window.EVENTLY_TICKETS_API || "/api/tickets";
+let ticketState = null;
+const pretty = c => c.slice(0, 5) + "-" + c.slice(5);
+async function ticketCall(body){
+  try { const head = {"Content-Type":"application/json"}; if (auth.currentUser) head.Authorization = "Bearer " + await auth.currentUser.getIdToken();
+    return await (await fetch(TICKETS_API, {method:"POST", headers:head, body:JSON.stringify(body)})).json(); }
+  catch(e) { return {error:"We couldn't connect. Check your internet and try again."}; }
+}
+const orders = async (k, v) => { const l = await rows(db.collection("ticket_orders").where(k, "==", v)); return l && l.filter(o => o.status !== "failed").sort((a, b) => ms(b.created_at) - ms(a.created_at)).map(o => Object.assign({}, o, {codes:o.codes.map(pretty), hold_until:ms(o.hold_until)})); };
+const tix = t => Object.assign({}, t, {used_at:ms(t.used_at)});
+C.tickets = {
+  pretty,
+  // {on: payments are connected, live: everyone can buy, not only admins}
+  status: async () => { if (ticketState) return ticketState; try { const r = await fetch(TICKETS_API); if (r.ok) return ticketState = await r.json(); } catch(e) {} return {on:false, live:false}; },
+  options: async slug => { const s = await C.tickets.status(); if (!s.on || (!s.live && !isAdmin())) return null;
+    const any = await rows(db.collection("ticket_types").where("event_slug", "==", slug).where("active", "==", true).limit(1)); return any && any.length ? ticketCall({action:"options", event:slug}) : null; },
+  start: o => ticketCall(Object.assign({action:"start"}, o)),
+  check: id => ticketCall({action:"status", order:id}),
+  email: id => ticketCall({action:"email", order:id}),
+  admin: (id, action) => ticketCall({action, order:id}),
+  cancelEvent: slug => ticketCall({action:"cancel-event", event:slug}),
+  checkIn: (event, code, how) => ticketCall({action:"checkin", event, code, how}),
+  pdf: (o, n) => `${TICKETS_API}?order=${o.id}&key=${o.key}${n ? "&n=" + n : ""}`,
+  mine: () => uid ? orders("user_id", uid) : null,
+  orders: slug => orders("event_slug", slug),
+  tickets: async slug => { const l = await rows(db.collection("tickets").where("event_slug", "==", slug)); return l && l.map(tix); },
+  one: async code => { try { const d = await db.doc("tickets/" + code).get(); return d.exists ? tix(Object.assign({id:code}, d.data())) : null; } catch(e) { return null; } },
+  forEvent: async slug => { const l = await rows(db.collection("ticket_types").where("event_slug", "==", slug)); return l && l.sort((a, b) => a.price - b.price); },
+  save: async (id, row) => { try { await (id ? db.doc("ticket_types/" + id).update(row) : db.collection("ticket_types").add(Object.assign({active:true, created_at:stamp()}, row))); return ""; } catch(e) { return e.message; } }
+};
+
 /* ---------- Emails and app notifications ---------- */
 const API = window.EVENTLY_API || "/api/messages";
 const PUSH_KEY = "evently-push";

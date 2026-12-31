@@ -320,6 +320,18 @@ textarea.input{height:auto;min-height:110px;padding:10px 12px;resize:vertical}
 .dep-sum{display:grid;gap:6px;margin:0;font-size:.92rem}
 .dep-sum div{display:flex;justify-content:space-between;gap:12px}
 .dep-sum dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.tk-card{display:grid;gap:10px;justify-items:center;text-align:center;padding:18px;border:1px solid var(--line);border-radius:14px}
+.tk-qr{width:min(260px,100%);border-radius:10px;display:block}
+.tk-step{display:flex;gap:12px;align-items:center}
+.tk-step b{min-width:2ch;text-align:center;font-size:1.2rem}
+.scan{display:grid;gap:14px;max-width:560px;padding-bottom:40px}
+.scan #sR{display:grid;gap:10px;min-height:64px}
+.status-banner.big{font-size:1.35rem;padding:20px 18px}
+.status-banner.big svg{width:34px;height:34px}
+.scan-cam{display:grid;place-items:center;min-height:220px;border-radius:14px;overflow:hidden;background:var(--bg2)}
+.scan-cam video{width:100%;max-height:60vh;object-fit:cover}
+.scan-cam [hidden],#buyTop[hidden]{display:none}
+.scan-type{display:grid;grid-template-columns:1fr auto;gap:8px}
 .bk-code{font:800 1.7rem/1.1 var(--f-display);letter-spacing:.04em;user-select:all}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
@@ -646,7 +658,7 @@ table.cards .row-actions .btn{height:40px;flex:1 1 auto}}
       <div><h4>Evently</h4><a href="#about">About Evently</a><a href="#contact" data-mailto>Contact us</a><a href="#install" class="get-app">Get the app</a><a href="#help">Help</a><a href="#add-event">Add an event</a><a href="#organizers">For organizers</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a></div>
     </div>
     <div class="foot-theme"><span>Theme</span><span id="footTheme"></span></div>
-    <div class="legal"><span>© <span id="yr"></span> Evently. Evently does not sell event tickets.</span><span>All times are East Africa Time (Africa/Kampala, UTC+3).</span></div>
+    <div class="legal"><span>© <span id="yr"></span> Evently.</span><span>All times are East Africa Time (Africa/Kampala, UTC+3).</span></div>
   </div>
 </footer>
 
@@ -663,6 +675,7 @@ table.cards .row-actions .btn{height:40px;flex:1 1 auto}}
 <script src="cloud.js" charset="utf-8"></script>
 <script src="pages1.js" charset="utf-8"></script>
 <script src="pages2.js" charset="utf-8"></script>
+<script src="tickets.js" charset="utf-8"></script>
 <script src="tables.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
 <script src="messages.js" charset="utf-8"></script>
