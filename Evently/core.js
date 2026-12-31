@@ -169,6 +169,9 @@ function audit(action, target){ const u=me(); S.audit.unshift({t:Date.now(),who:
 
 /* ---------- Formatting ---------- */
 const ugx = n => "UGX " + Number(n).toLocaleString("en-UG");
+// Ticket types and table prices sit inside the event's price, as tickets:[{name,price}] and tables:[{name,seats,price}].
+const priceRows = (ev,k) => { const l=ev&&ev.price&&ev.price[k]; return Array.isArray(l) ? l.filter(r=>r&&r.name&&+r.price>0).slice(0,12) : []; };
+const priceList = (ev,k) => { const l=priceRows(ev,k); return l.length ? `<div class="price-list">${l.map(r=>`<div><span><b>${esc(r.name)}</b>${+r.seats>0?` <span class="small muted">· seats ${+r.seats}</span>`:""}</span><span>${esc(ugx(r.price))}</span></div>`).join("")}</div>` : ""; };
 function priceText(ev){ if(!ev.price) return "Price not stated"; if(ev.price.free) return "Free entry"; if(ev.price.from) return "From " + ugx(ev.price.from); return "Price not stated"; }
 function statusLabel(st){ return {upcoming:"Upcoming",live:"Happening now",completed:"Event completed",cancelled:"Cancelled",postponed:"Postponed"}[st]; }
 function countdownParts(ms){ const s=Math.max(0,Math.floor(ms/1000)); return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}; }
@@ -331,6 +334,6 @@ async function saveFile(filename, blob){
 
 window.EV = {$,$$,esc,safeUrl,SITE,HOUR,DAY,S,persist,putBlob,delBlob,mediaURL,resizeImage,loadAllBlobs,parseLocal,kParts,kDate,kDayStart,fmt,fDate,fDateLong,fTime,ymd,toLocalInput,weekendRange,
   CATS,catName,venueInfo,hash,events,allEvents,invalidate,bySlug,status,isActive,me,viewerId,sha,counts,realCounts,score,trending,trackView,trackShare,isSaved,attendState,
-  notify,prefs,usersFollowing,reminderSweep,follows,isFollowing,toggleFollow,followSweep,tile,fold,foldCount,updateBell,audit,ugx,priceText,statusLabel,countdownParts,miniCountdown,timeLabel,verifyBadge,I,posterArt,posterSVG,posterHTML,posterSrc,hostOf,isArchived,cloud,socialLine,
+  notify,prefs,usersFollowing,reminderSweep,follows,isFollowing,toggleFollow,followSweep,tile,fold,foldCount,updateBell,audit,ugx,priceText,priceRows,priceList,statusLabel,countdownParts,miniCountdown,timeLabel,verifyBadge,I,posterArt,posterSVG,posterHTML,posterSrc,hostOf,isArchived,cloud,socialLine,
   toast,modal,closeModal,copyText,eventURL,card,row,empty,skeletonGrid,setHead,saveFile,PALETTES,wrapWords,DEFAULT_SETTINGS};
 })();

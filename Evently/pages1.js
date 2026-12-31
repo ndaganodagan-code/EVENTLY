@@ -128,7 +128,7 @@ R.home = function(app){
       <div class="grid big">${deals.map(R.dealCard).join("")}</div></section>`:""}
     <section class="row-sec"><div class="panel" style="background:var(--ink);color:var(--bg);border:0;grid-template-columns:1fr auto;align-items:center;padding:28px">
       <div style="display:grid;gap:8px"><h2>Put your event in front of Kampala</h2><p style="opacity:.8;max-width:56ch">List events for free and share a ready-made poster in one tap.</p></div>
-      <a class="btn btn-primary" href="#organizers">Submit an event</a></div></section>
+      <a class="btn btn-primary" href="#add-event">Add your event</a></div></section>
   </div>`;
   bindSearch($("#heroSearch"), q=>{ R.discoverState.q=q; location.hash="discover"; });
   const ei=$("#editInts"); if(ei) ei.onclick=()=>interestsModal(()=>R.render());
@@ -327,7 +327,9 @@ R.event = function(app, slug, src){
     </div>
     <div class="two-col">
       <div style="display:grid;gap:28px;min-width:0">
+        ${E.priceRows(ev,"tickets").length?`<section style="display:grid;gap:12px"><h2>Ticket prices</h2>${E.priceList(ev,"tickets")}</section>`:""}
         <div id="tablesBox" hidden></div>
+        ${E.priceRows(ev,"tables").length?`<section id="tablePrices" style="display:grid;gap:12px"><h2>Table prices</h2>${E.priceList(ev,"tables")}<p class="small muted">${ev.contact?`To reserve a table, contact the organizer: <span style="user-select:all">${esc(ev.contact)}</span>`:"To reserve a table, contact the organizer or the venue."}</p></section>`:""}
         <section class="prose"><h2>About this event</h2><p>${esc(ev.desc)}</p>${(ev.artists||[]).length?`<h3>Lineup</h3><div class="chips">${ev.artists.map(a=>`<span class="chip">${esc(a)}</span>`).join("")}</div>`:""}</section>
         <section style="display:grid;gap:12px"><div class="sec-head" style="margin:0"><h2>Gallery</h2>${st==="completed"&&(ev.community||ev.owner)?`<a class="link" href="#gallery-${slug}">Open Aftermovie</a>`:""}</div>
           ${gallery.length?`<div class="gallery">${gallery.map((g,i)=>`<button data-view-media="${i}" aria-label="Open media ${i+1}">${g.type==="video"?`<video src="${g.url}" muted playsinline></video>`:`<img src="${g.url}" alt="" loading="lazy">`}</button>`).join("")}</div>`
@@ -336,7 +338,7 @@ R.event = function(app, slug, src){
         ${E.cloud()?`<div id="whoGoing"></div>`:pub.length?`<section style="display:grid;gap:12px"><h2>Who's going</h2><div class="chips">${pub.map(p=>`<span class="chip">${p.avatar&&E.mediaURL(p.avatar)?`<img src="${E.mediaURL(p.avatar)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">`:I.user}${esc(p.name)}</span>`).join("")}</div><p class="tiny muted">People appear by their party name. Anyone can hide theirs in their account.</p></section>`:""}
       </div>
       <aside style="display:grid;gap:16px">
-        <div class="panel"><h3>Organizer</h3><div style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:44px;height:44px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font:800 1.1rem var(--f-display)">${esc((ev.organizer||"?").replace(/^not stated.*/i,"?")[0])}</span><div><b>${esc(ev.organizer||"Not stated")}</b><div class="small muted">${ev.owner?"Verified Evently organizer account":"Taken from the public listing"}</div></div></div>
+        <div class="panel"><h3>Organizer</h3><div style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:44px;height:44px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font:800 1.1rem var(--f-display)">${esc((ev.organizer||"?").replace(/^not stated.*/i,"?")[0])}</span><div><b>${esc(ev.organizer||"Not stated")}</b><div class="small muted">${ev.owner?"Added this event on Evently":"Taken from the public listing"}</div></div></div>
           ${ev.contact?`<div class="small"><b>Contact</b><br><span style="user-select:all">${esc(ev.contact)}</span></div>`:`<p class="small muted">No direct contact published. Use the official listing below.</p>`}
           ${E.safeUrl(ev.website)?`<a class="link small" target="_blank" rel="noopener" href="${E.safeUrl(ev.website)}">Organizer website</a>`:""}</div>
         <div class="panel"><h3>Where the information comes from</h3>
