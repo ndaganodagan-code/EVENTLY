@@ -573,30 +573,49 @@ function partyNameModal(){
 }
 
 /* ---------- Start ---------- */
-C.init = async function(){
-  if (!window.firebase || !firebase.firestore || !firebase.auth) return;
-  if (navigator.onLine === false) return;   // no connection: show the saved events at once instead of waiting for a timeout
-  try {
-    firebase.initializeApp(CONFIG); db = firebase.firestore(); auth = firebase.auth();
+/* The page opens with the saved events if connecting takes too long. Connecting carries on behind it, and is tried again after a failure. */
+let session = null, connecting = null, opened = false, tries = 0, timer = null;
+async function connect(){
+  if (!session) {
+    if (!firebase.apps.length) firebase.initializeApp(CONFIG);
+    db = firebase.firestore(); auth = firebase.auth();
     if (window.EVENTLY_EMULATOR) { db.useEmulator("127.0.0.1", 8080); auth.useEmulator("http://127.0.0.1:9099", {disableWarnings:true}); }
-    let first; const session = new Promise(res => first = res);
+    let first; session = new Promise(res => first = res);
     auth.onAuthStateChanged(u => {
       if (first) { first(u); first = null; return; }
       if (signingUp || !C.ready) return;
       if (usable(u) && u.uid !== uid) afterSignIn(u).then(() => R() && R().render());   // signed in from another tab
       if (!u && uid) { clearUser(uid); uid = null; takeSnap(); E.persist(); if (R()) { R().header(); R().render(); } }
     });
-    await withTimeout(pullEvents(), 8000);
-    const user = await withTimeout(session, 8000);
-    const local = S.session;
-    C.on = true;
-    if (local && (!usable(user) || user.uid !== local)) clearUser(local);   // left over from the time before Firebase
-    if (usable(user)) { uid = user.uid; await withTimeout(pullUser(), 8000); }
-    loadTime = Date.now(); E.invalidate(); takeSnap(); if (uid) snap.follows = serverFollows.slice(); C.ready = true; E.persist(); C.push.refresh();
-    if (uid) setTimeout(partyNameModal, 600);
-  } catch(e) {
-    console.warn("[Evently] Working offline from bundled listings:", e && e.message || e);
-    C.on = false;
   }
+  await pullEvents();
+  await session;
+  const user = auth.currentUser, local = S.session;
+  C.on = true;
+  if (local && (!usable(user) || user.uid !== local)) clearUser(local);   // left over from the time before Firebase
+  uid = usable(user) ? user.uid : null;
+  if (uid) await pullUser();
+  loadTime = Date.now(); E.invalidate(); takeSnap(); if (uid) snap.follows = serverFollows.slice(); C.ready = true; E.persist(); C.push.refresh();
+  if (uid) setTimeout(partyNameModal, 600);
+}
+const typing = () => [...document.querySelectorAll("#app input, #app textarea")].some(i => i.type === "checkbox" || i.type === "radio" ? i.checked !== i.defaultChecked : i.value !== i.defaultValue);
+function start(){
+  clearTimeout(timer);
+  if (C.ready || connecting || navigator.onLine === false) return connecting;   // no connection: show the saved events at once
+  return connecting = connect().then(() => {
+    connecting = null;
+    if (opened && R()) { R().header(); if (!typing()) R().render(); }   // the page was already showing saved events
+    window.dispatchEvent(new Event("evently-connected"));
+  }, e => {
+    connecting = null; C.on = false;
+    console.warn("[Evently] Working offline from bundled listings:", e && e.message || e);
+    timer = setTimeout(start, Math.min(60000, 3000 * 2 ** tries++));
+  });
+}
+C.init = async function(){
+  if (!window.firebase || !firebase.firestore || !firebase.auth) return;
+  window.addEventListener("online", () => { tries = 0; start(); });
+  try { await withTimeout(Promise.resolve(start()), 12000); } catch(e) { console.warn("[Evently] Slow connection, still connecting"); }
+  opened = true;
 };
 })();

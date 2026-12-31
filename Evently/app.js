@@ -77,7 +77,7 @@ function netBar(){
   b.innerHTML = off ? "You're offline. Showing the events saved on this device." : `You're back online. <button type="button">Refresh</button>`;
   if (!off) b.lastElementChild.onclick = () => location.reload();
 }
-window.addEventListener("online", netBar); window.addEventListener("offline", netBar); netBar();
+window.addEventListener("online", netBar); window.addEventListener("offline", netBar); window.addEventListener("evently-connected", netBar); netBar();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const reg = () => navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => {
