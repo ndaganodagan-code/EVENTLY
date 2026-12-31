@@ -14,6 +14,7 @@ Firebase project: `evently-uganda` (Firestore in `africa-south1`, Google and ema
 | Collection | Holds |
 |---|---|
 | `events` | Every listing. `house: true` are Evently's own, the rest come from organizers and start as `review: "pending"` |
+| `event_edits` | Changes an organizer made to an approved event, waiting for an admin. The approved version stays live until then. Cancelling or reinstating an event takes effect straight away |
 | `categories`, `venues`, `deals` | The catalogue |
 | `profiles/{uid}` | One per account: party name, role, favourites, followed places, and what they last saw. `notifications` sits underneath |
 | `attendance`, `reviews` | Going / interested and ratings, one per member per event (`<event>__<uid>`) |

@@ -52,6 +52,12 @@ service cloud.firestore {
           ? request.resource.data.review == 'pending' && request.resource.data.review_note == null
           : request.resource.data.review == resource.data.review && request.resource.data.review_note == resource.data.review_note;
       }
+      // Once an event is approved its organizer can only cancel, postpone or reinstate it here. Other changes wait in event_edits.
+      function liveKept() {
+        return resource.data.review != 'approved'
+          || (changed().hasOnly(['status','status_note','updated_at']) && request.resource.data.status in ['scheduled','cancelled','postponed']
+            && (request.resource.data.status_note == null || text(request.resource.data.status_note, 300)));
+      }
       function fields(d) {
         return text(d.title, 200) && d.title.size() > 0 && text(d.description, 8000) && text(d.venue, 200) && d.start_at is timestamp
           && d.updated_at == request.time && d.slug == slug;
@@ -60,14 +66,31 @@ service cloud.firestore {
       allow create: if isAdmin() || (active() && fields(request.resource.data) && request.resource.data.submitted_by == request.auth.uid
         && request.resource.data.house == false && request.resource.data.review == 'pending' && request.resource.data.verify == 'organizer'
         && request.resource.data.featured == false && request.resource.data.removed == false && request.resource.data.base_score == 0);
-      allow update: if isAdmin() || (active() && mine() && fields(request.resource.data) && !changed().hasAny(guarded()) && reviewKept());
+      allow update: if isAdmin() || (active() && mine() && fields(request.resource.data) && !changed().hasAny(guarded()) && reviewKept() && liveKept());
       allow delete: if isAdmin() || (active() && mine() && resource.data.review != 'approved');
+    }
+
+    // An organizer's changes to an approved event, one set per event. An admin copies them to the event, or sends them back with a note.
+    match /event_edits/{slug} {
+      function owner() { return request.auth != null && (resource == null || resource.data.submitted_by == request.auth.uid); }
+      function valid(d) {
+        return d.keys().hasOnly(['slug','submitted_by','review','review_note','event','image','created_at']) && d.slug == slug && d.submitted_by == request.auth.uid
+          && d.review == 'pending' && d.review_note == null && d.created_at == request.time
+          && (d.image == null || (text(d.image, 700000) && d.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
+          && d.event.keys().hasOnly(['title','cat','tags','artists','start_at','end_at','venue','city','price','organizer','description','tickets','booking','website','video_url','contact','community','deal'])
+          && text(d.event.title, 200) && d.event.title.size() > 0 && text(d.event.description, 8000) && text(d.event.venue, 200) && d.event.start_at is timestamp
+          && get(path('events', slug)).data.submitted_by == request.auth.uid && get(path('events', slug)).data.review == 'approved';
+      }
+      allow read: if owner() || isAdmin();
+      allow create, update: if active() && valid(request.resource.data);
+      allow update: if isAdmin() && changed().hasOnly(['review','review_note']) && request.resource.data.review == 'rejected' && text(request.resource.data.review_note, 2000);
+      allow delete: if (active() && owner()) || isAdmin();
     }
 
     // Posters organizers upload, kept small (the site shrinks them) so no file storage is needed.
     match /posters/{slug} {
       function runs() { return active() && (isAdmin() || get(path('events', slug)).data.submitted_by == request.auth.uid); }
-      function runsAfter() { return active() && (isAdmin() || getAfter(path('events', slug)).data.submitted_by == request.auth.uid); }
+      function runsAfter() { return active() && (isAdmin() || (getAfter(path('events', slug)).data.submitted_by == request.auth.uid && getAfter(path('events', slug)).data.review != 'approved')); }
       allow get: if true;
       allow create, update: if runsAfter() && request.resource.data.keys().hasOnly(['image']) && text(request.resource.data.image, 700000)
         && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
