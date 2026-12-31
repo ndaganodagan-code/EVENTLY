@@ -345,7 +345,9 @@ tr:last-child td{border-bottom:0}
 .add-event svg{width:16px;height:16px}
 .admin-link{position:relative}
 @media (min-width:1251px){.top .wrap{gap:10px}.nav a{padding-left:8px;padding-right:8px}}
-@media (max-width:420px){.add-event{padding:0 10px}.add-event span{display:none}}
+@media (max-width:540px){.add-event{padding:0 10px}.add-event span{display:none}}
+@media (max-width:420px){.top-actions{gap:4px}}
+@media (min-width:761px) and (max-width:860px){.top .wrap{gap:10px}.top-actions{gap:6px}}
 @media (max-width:380px){.top .logo-word{display:none!important}}
 @media (max-width:480px){.price-row.with-seats{grid-template-columns:minmax(0,.6fr) minmax(0,1fr) 40px}.price-row.with-seats [data-k=name]{grid-column:1/-1}}
 @media (max-width:620px){.form-grid{grid-template-columns:1fr}}
@@ -491,15 +493,6 @@ main section,main aside,.rail{min-width:0}
 .tile.ranked .rank-n{grid-row:1;font:800 clamp(4.2rem,11vw,6rem)/.8 var(--f-display);color:var(--bg);-webkit-text-stroke:2px var(--ink2);margin-right:-10px;z-index:2;letter-spacing:-.06em}
 .tile.ranked .tile-poster{grid-row:1;grid-column:2}
 .tile.ranked .tile-body{grid-column:1 / -1}
-.daystrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.daystrip::-webkit-scrollbar{display:none}
-.day{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
-.day span{font-size:.72rem;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-.day b{font:800 1.35rem/1.1 var(--f-display)}
-.day small{font-size:.7rem;color:var(--accent-ink);font-weight:600}
-.day:hover{border-color:var(--accent)}
-.day.none{opacity:.45;cursor:default}
-.day.none small{color:var(--ink2)}
 .tix-note{font-weight:500;color:var(--accent-ink)}
 .starts-in{margin:0;font-weight:700;color:var(--accent-ink);font-size:1.02rem}
 .counts-line{margin:0}
@@ -519,6 +512,89 @@ main section,main aside,.rail{min-width:0}
 .cal-grid .cd.today{box-shadow:inset 0 0 0 1.5px var(--ink2)}
 .cal-grid .cd.sel{background:var(--accent);color:#fff}
 .cal-grid .cd.sel i{background:#fff}
+/* ---- Admin dashboard: grouped menu, overview, item cards ---- */
+.side-h{font:700 .68rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);padding:14px 12px 4px}
+.side a{text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between;gap:10px}
+.side a:hover{background:var(--bg2)}
+.side a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.ct{flex:none;align-self:center;font:700 .72rem/1.6 var(--f-mono);background:var(--bg2);color:var(--ink2);padding:0 7px;border-radius:999px}
+.ct.due{background:var(--accent);color:var(--on-accent)}
+.adm-back{display:none}
+.adm-menu{display:grid;gap:20px}
+.adm-menu section{display:grid;gap:8px}
+.adm-list{display:grid;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.adm-list a{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:12px;align-items:center;padding:13px 16px;text-decoration:none}
+.adm-list a+a{border-top:1px solid var(--line)}
+.adm-list a:hover{background:var(--bg2)}
+.adm-list b,.adm-list small{display:block}.adm-list small{color:var(--ink2);font-size:.82rem;line-height:1.35}
+.adm-list svg{width:18px;height:18px;color:var(--ink3)}
+.todo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.todo a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;align-content:start}
+.todo a.due{background:var(--accent-soft);border-color:var(--accent)}
+.todo b{font:800 1.8rem/1 var(--f-display)}.todo span{font-size:.82rem;font-weight:600;color:var(--ink2);line-height:1.3}
+.panel.q-card{grid-template-columns:110px minmax(0,1fr);gap:8px 16px;align-items:start}
+.q-card>.poster{aspect-ratio:4/5;border-radius:10px;grid-row:span 2}
+.q-head,.q-body{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.mod-grid .pill{justify-self:start}
+.adm-side{max-height:calc(100vh - 100px);overflow-y:auto}
+@media (max-width:440px){.top:has(.admin-link) .logo-word{display:none!important}}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.f-sec{font:700 1rem/1.2 var(--f-display);padding-top:14px;border-top:1px solid var(--line)}
+.f-sec:first-child{border-top:0;padding-top:0}
+.act-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---- Everything stays inside its box: a wide field or long word may shrink or wrap, never push past the edge ---- */
+.panel,.field,.price-box,.price-rows,.modal-card,.modal-card form,.f-group{grid-template-columns:minmax(0,1fr)}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash{grid-template-columns:220px minmax(0,1fr)}
+.two-col{grid-template-columns:minmax(0,1fr) 340px}
+.panel,.modal-card,.field{overflow-wrap:break-word}
+.price-list{grid-template-columns:minmax(0,1fr)}.price-list>div>span:first-child{flex:1;min-width:0}.price-list b{overflow-wrap:break-word}
+input[type=file]{width:100%;min-width:0;max-width:100%}
+.check{min-width:0;overflow-wrap:anywhere}.check input{flex:none}
+.icon-btn{text-decoration:none}
+.modal-card{max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+/* iPhone draws date boxes at its own width unless told not to, which pushes them over their neighbours. */
+input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+@media (max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}
+/* Under 16px, iPhone zooms the page in when a field is tapped and the rest slides off the screen. */
+.input,select.input,textarea.input,.search-box input,#layer input:not([type=checkbox]){font-size:16px}
+.input,select.input{height:46px}textarea.input{height:auto}}
+@media (max-width:860px){.dash{grid-template-columns:minmax(0,1fr);gap:18px}
+.side{flex-wrap:wrap;overflow:visible;gap:8px}
+.side button{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card)}
+.side button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.adm-side{display:none}
+.adm-back{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:40px;padding-right:12px;text-decoration:none;font-weight:700;color:var(--accent-ink)}
+.adm-back svg{width:18px;height:18px;transform:rotate(180deg)}
+.page-head.adm{padding-top:18px}}
+@media (max-width:620px){.form-grid{grid-template-columns:minmax(0,1fr)}
+.page-head{padding-top:28px}.panel{padding:16px}
+.modal{padding:10px}.modal-card{padding:18px;max-height:calc(100dvh - 20px)}
+.price-row{grid-template-columns:minmax(0,1fr) 40px}.price-row [data-k=name]{grid-column:1/-1}
+.price-row.with-seats{grid-template-columns:minmax(0,.7fr) minmax(0,1fr) 40px}
+.price-row+.price-row{border-top:1px solid var(--line);padding-top:10px}
+.panel.q-card{grid-template-columns:76px minmax(0,1fr);gap:12px}
+.q-card>.poster{grid-row:auto}.q-body{grid-column:1/-1}
+.act-row.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.act-row.split .btn{height:44px;padding:0 8px;white-space:normal;line-height:1.15}
+.todo{gap:8px}.todo a{padding:12px 10px}.todo span{font-size:.76rem}}
+/* Tables become one card per row on a phone, with each value next to its heading. */
+@media (max-width:900px){
+.table-wrap:has(>table.cards){overflow:visible;border:0;background:none;border-radius:0}
+table.cards,table.cards tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+table.cards thead{display:none}
+table.cards tr{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table.cards td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+table.cards td:empty{display:none}
+table.cards td[data-l]{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center}
+table.cards td[data-l]::before{content:attr(data-l);font:600 .8rem/1.3 var(--f-body);color:var(--ink3)}
+table.cards td[data-l]>*{justify-self:start;min-width:0;max-width:100%}
+table.cards td[data-l]>div{justify-self:stretch}
+table.cards td[data-l]:has(>input.input){grid-template-columns:minmax(0,1fr);gap:5px}
+table.cards .pill{height:auto;min-height:24px;padding-block:4px;white-space:normal}
+table.cards .price-list>div{flex-wrap:wrap;gap:2px 12px;padding:10px 12px}
+table.cards .row-actions .btn{height:40px;flex:1 1 auto}}
 </style>
 
 <header class="top">
