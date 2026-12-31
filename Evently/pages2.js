@@ -127,7 +127,13 @@ R.header = function(){
   slot.innerHTML = u ? `<a class="icon-btn" href="#account" aria-label="Your account" style="overflow:hidden">${u.avatar&&E.mediaURL(u.avatar)?`<img src="${E.mediaURL(u.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover">`:`<b style="font-family:var(--f-display)">${esc(u.name[0].toUpperCase())}</b>`}</a>`
     : `<span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" id="loginBtn">Log in</button><button class="btn btn-primary btn-sm" id="regBtn">Sign up</button></span>`;
   if(!u){ $("#loginBtn").onclick=()=>R.authModal("login"); $("#regBtn").onclick=()=>R.authModal("register"); }
-  E.updateBell();
+  R.adminLink(); E.updateBell();
+};
+// Admins get a shortcut to the dashboard with the number of events waiting for approval.
+R.pendingCount = ()=>S.submissions.filter(s=>s.state==="pending").length;
+R.adminLink = function(){
+  const u=E.me(), n=R.pendingCount(), slot=$("#adminSlot");
+  slot.innerHTML = u&&u.role==="admin" ? `<a class="icon-btn admin-link" href="#admin" aria-label="Admin dashboard${n?`, ${n} waiting for approval`:""}" title="Admin dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>${n?`<span class="badge-dot">${n}</span>`:""}</a>` : "";
 };
 R.notifPanel = function(){
   const u=E.me(); if(!u){ R.authModal("login","Sign in to see reminders and updates for events you follow."); return; }
@@ -206,7 +212,9 @@ R.account = function(app){
   $("#prefF").onsubmit=e=>{ e.preventDefault(); const np={}; $$("[data-pref]").forEach(c=>np[c.dataset.pref]=c.checked); S.prefs[u.id]=np; E.persist(); E.toast("Notification settings saved"); };
   if($("#roleBtn")) $("#roleBtn").onclick=()=>{ u.role=u.role==="admin"?"user":"admin"; E.audit(u.role==="admin"?"Enabled admin access (preview)":"Disabled admin access","user "+u.email); E.persist(); R.account(app); E.toast(u.role==="admin"?"Admin access on":"Admin access off"); };
   $("#logoutBtn").onclick=()=>{ S.session=null; E.persist(); R.header(); location.hash="home"; E.toast("Logged out"); };
-  $("#delBtn").onclick=()=>{ $("#delZone").innerHTML=`<p class="small"><b>Are you sure?</b> Type DELETE to confirm.</p><input class="input" id="delIn" style="margin:8px 0"><div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm" id="delYes">Delete permanently</button><button class="btn btn-ghost btn-sm" id="delNo">Keep my account</button></div>`; $("#delNo").onclick=()=>R.account(app); $("#delYes").onclick=()=>{ if($("#delIn").value.trim()!=="DELETE"){ E.toast("Type DELETE to confirm."); return; } [S.saved,S.attend,S.notifs,S.prefs].forEach(o=>delete o[u.id]); if(u.avatar) E.delBlob(u.avatar); S.users=S.users.filter(x=>x.id!==u.id); S.session=null; E.audit("Deleted own account",u.email); E.persist(); R.header(); location.hash="home"; E.toast("Your account was deleted"); }; };
+  $("#delBtn").onclick=()=>{ $("#delZone").innerHTML=`<p class="small"><b>Are you sure?</b> Type DELETE to confirm.</p><input class="input" id="delIn" style="margin:8px 0">${E.cloud()&&window.EVCLOUD.needsPassword()?`<input class="input" id="delPw" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" style="margin:0 0 8px">`:""}<div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm" id="delYes">Delete permanently</button><button class="btn btn-ghost btn-sm" id="delNo">Keep my account</button></div>`; $("#delNo").onclick=()=>R.account(app); $("#delYes").onclick=async()=>{ if($("#delIn").value.trim()!=="DELETE"){ E.toast("Type DELETE to confirm."); return; }
+    if(E.cloud()){ const b=$("#delYes"); b.disabled=true; const fail=await window.EVCLOUD.deleteAccount(($("#delPw")||{}).value||""); if(fail){ b.disabled=false; E.toast(fail); return; } R.header(); location.hash="home"; E.toast("Your account was deleted"); return; }
+    [S.saved,S.attend,S.notifs,S.prefs].forEach(o=>delete o[u.id]); if(u.avatar) E.delBlob(u.avatar); S.users=S.users.filter(x=>x.id!==u.id); S.session=null; E.audit("Deleted own account",u.email); E.persist(); R.header(); location.hash="home"; E.toast("Your account was deleted"); }; };
 };
 
 /* ---------- Aftermovie gallery ---------- */

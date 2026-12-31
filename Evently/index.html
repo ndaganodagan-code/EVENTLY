@@ -77,8 +77,9 @@ button{cursor:pointer}
 .icon-btn svg{width:19px;height:19px}
 .badge-dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:700 .68rem/18px var(--f-body);text-align:center;padding:0 4px}
 .menu-btn{display:none}
-@media (max-width:560px){.top-actions .hide-sm,#regBtn{display:none}.top .wrap{gap:8px}.search-box .btn{padding:0 14px}.top-actions{gap:6px}}
-@media (max-width:1080px){.nav{display:none}.menu-btn{display:grid}.top .wrap{justify-content:space-between}}
+@media (max-width:760px){.top-actions .hide-sm,#regBtn{display:none}}
+@media (max-width:560px){.top .wrap{gap:8px}.search-box .btn{padding:0 14px}.top-actions{gap:6px}}
+@media (max-width:1250px){.nav{display:none}.menu-btn{display:grid}.top .wrap{justify-content:space-between}}
 .drawer{position:fixed;inset:0;z-index:70;background:rgba(10,8,6,.5);display:flex;justify-content:flex-end}
 .drawer-panel{width:min(340px,88vw);height:100%;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 18px) max(18px,env(safe-area-inset-right,0px)) 24px 18px;display:flex;flex-direction:column;gap:4px;overflow:auto}
 .drawer-panel a{text-decoration:none;font:700 1.25rem/1 var(--f-display);padding:12px 8px;border-radius:10px}
@@ -326,6 +327,21 @@ tr:last-child td{border-bottom:0}
 .pill.neutral{background:var(--bg2);color:var(--ink2)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-grid .full{grid-column:1/-1}
+.price-box{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px}
+.price-box[hidden],.price-box [hidden]{display:none!important}
+.price-rows{display:grid;gap:8px}
+.price-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 40px;gap:8px;align-items:center}
+.price-row.with-seats{grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr) 40px}
+.price-list{display:grid;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.price-list>div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px}
+.price-list>div+div{border-top:1px solid var(--line)}
+.price-list b{overflow-wrap:anywhere}.price-list span:last-child{white-space:nowrap}
+.add-event svg{width:16px;height:16px}
+.admin-link{position:relative}
+@media (min-width:1251px){.top .wrap{gap:10px}.nav a{padding-left:8px;padding-right:8px}}
+@media (max-width:420px){.add-event{padding:0 10px}.add-event span{display:none}}
+@media (max-width:380px){.top .logo-word{display:none!important}}
+@media (max-width:480px){.price-row.with-seats{grid-template-columns:minmax(0,.6fr) minmax(0,1fr) 40px}.price-row.with-seats [data-k=name]{grid-column:1/-1}}
 @media (max-width:620px){.form-grid{grid-template-columns:1fr}}
 .err{color:var(--bad);font-size:.82rem;font-weight:600}
 .chart{width:100%;height:auto;display:block}
@@ -499,9 +515,10 @@ main section,main aside,.rail{min-width:0}
       <a href="#categories">Categories</a>
       <a href="#near">Near me</a>
       <a href="#deals">Deals</a>
-      <a href="#organizers">For Organizers</a>
     </nav>
     <div class="top-actions">
+      <a class="btn btn-primary btn-sm add-event" href="#add-event" aria-label="Add event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add event</span></a>
+      <span id="adminSlot"></span>
       <a class="icon-btn hide-sm" href="#discover-search" aria-label="Search events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
       <a class="icon-btn hide-sm" href="#my-events" aria-label="My Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg></a>
       <button class="icon-btn hide-sm" id="themeBtn" type="button" aria-label="Change theme"></button>
@@ -530,7 +547,7 @@ main section,main aside,.rail{min-width:0}
       </div>
       <div><h4>Explore</h4><a href="#discover">All events</a><a href="#weekend">This weekend</a><a href="#radar">Evently Radar</a><a href="#deals">Deals</a><a href="#near">Events near me</a></div>
       <div><h4>Guides</h4><a href="#events-in-kampala">Events in Kampala</a><a href="#nightlife-in-kampala">Nightlife in Kampala</a><a href="#concerts-in-uganda">Concerts in Uganda</a><a href="#free-events-in-uganda">Free events in Uganda</a><a href="#events-in-uganda">Events in Uganda</a></div>
-      <div><h4>Evently</h4><a href="#about">About Evently</a><a href="#contact" data-mailto>Contact us</a><a href="#help">Help</a><a href="#organizers">Submit an event</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a></div>
+      <div><h4>Evently</h4><a href="#about">About Evently</a><a href="#contact" data-mailto>Contact us</a><a href="#help">Help</a><a href="#add-event">Add an event</a><a href="#organizers">For organizers</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a></div>
     </div>
     <div class="foot-theme"><span>Theme</span><span id="footTheme"></span></div>
     <div class="legal"><span>© <span id="yr"></span> Evently. Evently does not sell event tickets.</span><span>All times are East Africa Time (Africa/Kampala, UTC+3).</span></div>
@@ -544,7 +561,9 @@ main section,main aside,.rail{min-width:0}
 <script>(function(){try{var l=document.createElement("link");l.rel="icon";l.type="image/png";l.href="favicon.png";document.head.appendChild(l);var a=document.createElement("link");a.rel="apple-touch-icon";a.href="logo-icon.png";document.head.appendChild(a);}catch(e){}})();</script>
 <script src="data.js" charset="utf-8"></script>
 <script src="core.js" charset="utf-8"></script>
-<script src="vendor/supabase.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
 <script src="cloud.js" charset="utf-8"></script>
 <script src="pages1.js" charset="utf-8"></script>
 <script src="pages2.js" charset="utf-8"></script>

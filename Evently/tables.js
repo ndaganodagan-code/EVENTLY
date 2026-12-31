@@ -12,7 +12,7 @@ const head = t => `<div class="modal-head"><h3>${t}</h3><button class="icon-btn"
 R.eventTables = async function(box, ev){
   if(!box || !E.cloud()) return;
   const list = await T().options(ev.slug); if(!list || !list.length || !box.isConnected) return;
-  box.hidden=false;
+  box.hidden=false; const info=$("#tablePrices"); if(info) info.remove(); // the bookable list replaces the plain prices
   box.innerHTML=`<section style="display:grid;gap:12px"><h2>Book a table</h2><p class="small muted">Pay a deposit with mobile money to reserve your table. It counts towards the price, and you pay the balance at the venue.</p>
     ${list.map(t=>`<div class="tbl-opt ${t.tables_left?"":"out"}"><div><b>${esc(t.name)}</b> <span class="small muted">· seats ${t.seats}</span></div>
       <button class="btn btn-primary btn-sm" data-book="${t.id}" ${t.tables_left?"":"disabled"}>${t.tables_left?"Book":"Fully booked"}</button>
@@ -83,6 +83,7 @@ R.myTables = async function(box){
 let current="", editing=null;
 R.manageTables = async function(body, events, admin){
   if(!E.cloud()){ body.innerHTML=E.empty("Table bookings need a connection","Reconnect to the internet and reload this page."); return; }
+  if(!T().ready){ body.innerHTML=E.empty("Table booking is switched off for now","Table deposits will be back once online payments are set up."); return; }
   const open=events.filter(e=>!e.isRecurring && e.verify!=="demo").sort((a,b)=>E.isActive(b)-E.isActive(a) || a.startD-b.startD);
   if(!open.length){ body.innerHTML=E.empty("No published events yet","Once an event is approved you can add tables that people reserve with a deposit."); return; }
   const slug=current=open.some(e=>e.slug===current)?current:open[0].slug;
