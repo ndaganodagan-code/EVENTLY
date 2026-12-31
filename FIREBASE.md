@@ -59,6 +59,9 @@ Vercel environment variables (project `evently-uganda`): `VAPID_PUBLIC_KEY` and 
 confirms the money, one step marks the order paid and makes a ticket per person, each with its own code. The buyer gets one email with a PDF per ticket, and
 sees the QR codes in My Events. Organizers sell and check tickets under **For organizers > Tickets**, admins under **Admin > Tickets**. A code lets one person in once.
 
+On the Add event form, paid events choose who sells the tickets, saved as `price.sell`: `evently`, `link` (the organizer's own page) or `door`. With `evently`, the
+tickets go on sale when an admin approves the event. Choosing another way later takes them off sale once an admin approves the change. The `evently` choice only shows while sales are open to that person.
+
 Evently receives all the money. Refunds and organizer payouts are sent by hand from Nylon Pay.
 
 ### Switching on
