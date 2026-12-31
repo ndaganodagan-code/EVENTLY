@@ -11,7 +11,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /* ---------- Admin ---------- */
 R.admMessages = async function(body){
-  if (!E.cloud()) { body.innerHTML = E.empty("You're offline", "Connect to the internet to send messages."); return; }
+  if (!E.cloud()) { body.innerHTML = navigator.onLine === false ? E.empty("You're offline", "This page opens by itself when your internet is back.") : E.empty("Still connecting", "Your internet seems slow. This page opens by itself once it connects.", `<button class="btn btn-ghost" onclick="location.reload()">Try again</button>`); return; }
   body.innerHTML = `<p class="muted">Loading…</p>`;
   const [st, auto, sent] = await Promise.all([M().status(), M().auto(), M().list()]);
   if (R.adminTab !== "messages" || !body.isConnected) return;
