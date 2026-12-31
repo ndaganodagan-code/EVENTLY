@@ -91,9 +91,6 @@ R.home = function(app){
   const showAdded = added.length && added.length < up.length*0.8;
   const byCat = id => up.filter(e=>e.cat===id).slice(0,12);
   const free = up.filter(e=>e.isFree).slice(0,12);
-  // popular places: venues with the most upcoming events
-  const vc={}; up.forEach(e=>{ if(!/to be announced|not stated/i.test(e.venue)) vc[e.venue]=(vc[e.venue]||0)+1; });
-  const places=Object.entries(vc).sort((a,b)=>b[1]-a[1]).slice(0,12);
   // 14-day strip
   const rail=(id,eyebrow,title,items,more,opts={})=> items.length ? `<section class="row-sec" aria-labelledby="h-${id}"><div class="sec-head">${eyebrow?`<div><span class="eyebrow">${eyebrow}</span>`:"<div>"}<h2 id="h-${id}">${title}</h2></div>${more||""}</div>
       <div class="rail2-wrap"><button class="rail-arrow prev" data-rail="${id}" data-dir="-1" aria-label="Scroll left">‹</button><div class="rail2${opts.ranked?" ranked":""}" id="r-${id}">${items.join("")}</div><button class="rail-arrow next" data-rail="${id}" data-dir="1" aria-label="Scroll right">›</button></div></section>` : "";
@@ -122,8 +119,6 @@ R.home = function(app){
     ${rail("conc","","Concerts",byCat("concerts").map(e=>E.tile(e,{src:"home-cat"})),`<a class="link" href="#category-concerts">See all</a>`)}
     ${rail("food","","Food and brunch",byCat("food").map(e=>E.tile(e,{src:"home-cat"})),`<a class="link" href="#category-food">See all</a>`)}
     ${rail("free","","Free entry",free.map(e=>E.tile(e,{src:"home-free"})),`<a class="link" href="#free-events-in-uganda">See all</a>`)}
-    ${places.length?`<section class="row-sec"><div class="sec-head"><div><h2>Popular places</h2><p class="small muted">Follow a place and we'll tell you when it lists something new.</p></div></div>
-      <div class="places">${places.map(([v,n])=>`<div class="place"><div><b>${esc(v)}</b><span class="small muted">${n} upcoming</span></div><button class="btn btn-sm ${E.isFollowing(v)?"btn-dark":"btn-ghost"}" data-follow-place="${esc(v)}" aria-pressed="${E.isFollowing(v)}">${E.isFollowing(v)?"Following":"Follow"}</button></div>`).join("")}</div></section>`:""}
     ${deals.length?`<section class="row-sec"><div class="sec-head"><div><h2>Offers and free nights</h2></div><a class="link" href="#deals">All deals</a></div>
       <div class="grid big">${deals.map(R.dealCard).join("")}</div></section>`:""}
     <section class="row-sec"><div class="panel" style="background:var(--ink);color:var(--bg);border:0;grid-template-columns:1fr auto;align-items:center;padding:28px">
@@ -144,7 +139,6 @@ R.home = function(app){
     const qg=e.target.closest("[data-qflag]"); if(qg){ const k=qg.dataset.qflag; qf[k]=!qf[k]; qg.setAttribute("aria-pressed",qf[k]); qfSync(); return; }
     const d=e.target.closest("[data-day]"); if(d){ Object.assign(R.discoverState,{date:"day",from:d.dataset.day,to:d.dataset.day,page:1}); location.hash="discover"; return; }
     const a=e.target.closest("[data-rail]"); if(a){ const r=$("#r-"+a.dataset.rail); r.scrollBy({left:(+a.dataset.dir)*r.clientWidth*0.85,behavior:"smooth"}); return; }
-    const f=e.target.closest("[data-follow-place]"); if(f){ const v=f.dataset.followPlace; const on=E.toggleFollow(v); f.setAttribute("aria-pressed",on); f.className="btn btn-sm "+(on?"btn-dark":"btn-ghost"); f.textContent=on?"Following":"Follow"; E.toast(on?`You'll be notified when ${v} lists new events`:"Unfollowed"); if(on && "Notification" in window && Notification.permission==="default"){ try{ Notification.requestPermission(); }catch(_){} } return; }
   };
   startHero();
 };
