@@ -41,7 +41,8 @@ R.install = function(app){
     : INAPP ? `<div class="panel" style="border-color:var(--accent)"><h3>Open this page in ${IOS ? "Safari" : "Chrome"} first</h3><p>You're viewing Evently inside another app, which can't install it. Tap the menu at the top and choose to open it in your browser.</p><button class="btn btn-ghost" id="appCopy" style="justify-self:start">${I.link}Copy the link</button></div>`
     : ready ? `<div><button class="btn btn-primary" data-install>${DL}Install Evently</button></div>` : "";
   app.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">App</span><h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Get the Evently app</h1><p class="muted">Free, small, and no app store needed. It opens full screen from your home screen, and events you've loaded stay available when you have no internet.</p></div>
-    <div class="section" style="padding-top:20px;display:grid;gap:16px;max-width:680px">${top}${installed() || done ? "" : guides}</div></div>`;
+    <div class="section" style="padding-top:20px;display:grid;gap:16px;max-width:680px">${top}<div id="pushPanel" hidden></div>${installed() || done ? "" : guides}</div></div>`;
+  if (R.pushPanel) R.pushPanel($("#pushPanel"));
   const c = $("#appCopy"); if (c) c.onclick = () => E.copyText(E.SITE + "/#install");
 };
 

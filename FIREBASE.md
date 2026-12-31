@@ -33,6 +33,23 @@ Until then people can see them but not save or rate them. An admin's edit on the
 
 Each member's own browser works out what changed since their last visit (cancelled, moved, new at a followed place, submission approved) and saves it to their notifications.
 
+## Emails and app notifications
+
+Admins send them from **Admin > Emails and notifications**. `api/messages.js` runs on Vercel, not Firebase, so the free Spark plan is enough. It has no
+Google key: it acts with the signed-in admin's own token, so `firestore.rules` still decide everything.
+
+| Collection | Holds |
+|---|---|
+| `push_subs` | One per device that turned notifications on |
+| `email_optouts` | Unsubscribe links that were used |
+| `messages` | What was sent, by whom, and how many arrived |
+| `settings/messages` | `auto: false` stops the alerts for new events |
+
+New events send one notification when an admin approves them, or when an admin's visit adds new `data.js` listings to the database.
+
+Vercel environment variables (project `evently-uganda`): `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for notifications, `RESEND_API_KEY` for email, and optionally
+`EMAIL_FROM`. Don't change the VAPID keys: every device would have to turn notifications on again, and old unsubscribe links would stop working.
+
 ## Publishing changes
 
     npx firebase-tools deploy --only firestore
@@ -46,5 +63,7 @@ Each member's own browser works out what changed since their last visit (cancell
 5. Set `TABLES_ON` to `true` in `Evently/cloud.js`.
 
 ## Testing
+
+`npx firebase-tools emulators:exec --only firestore "node --test api/_lib/messages.test.js"`
 
 `npx firebase-tools emulators:exec --only firestore "npm test --prefix functions"`

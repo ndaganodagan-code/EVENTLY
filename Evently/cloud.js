@@ -194,6 +194,7 @@ async function addNewListings(){
   const missing = (await Promise.all(bundled.map(async e => (await db.doc("events/" + e.slug).get()).exists ? null : e))).filter(Boolean);
   for (let i = 0; i < missing.length; i += 200) { const b = db.batch(); missing.slice(i, i + 200).forEach(e => b.set(db.doc("events/" + e.slug), rowFromSeed(e))); await b.commit(); }
   S.listed = key; E.persist();
+  await alertNew(missing.map(e => ({slug:e.slug, title:e.title, venue:e.venue, at:toISO(e.start)})));
 }
 function rowFromSeed(e){
   return {slug:e.slug, house:true, title:e.title, cat:e.cat, tags:e.tags||[], artists:e.artists||[], start_at:ts(toISO(e.start)), end_at:e.end?ts(toISO(e.end)):null, time_tbc:!!e.timeTBC,
@@ -280,7 +281,7 @@ async function pushAll(){
   const sendReports = async list => { for (const r of list) if (await run("report", db.collection("reports").add(reportRow(r)))) r.synced = true; };
 
   // Signing out
-  if (snap.session && !S.session) { uid = null; await auth.signOut(); clearUser(snap.session); E.persist(); return errs; }
+  if (snap.session && !S.session) { uid = null; await auth.signOut(); clearUser(snap.session); E.persist(); C.push.refresh(); return errs; }
   if (!uid) { await sendReports(S.reports.filter(r => !snap.reports.has(r.id) && !r.synced)); return errs; } // visitors can still send reports and contact messages
 
   const me = db.doc("profiles/" + uid), list = F().FieldValue;
@@ -341,7 +342,8 @@ async function pushAll(){
         // An approved event's organizer can only change its status directly. Everything else goes through event_edits.
         b.update(ref, !isAdmin() && old.review === "approved" ? {status:row.status, status_note:row.status_note, updated_at:stamp()} : eventRow(row));
       }
-      await b.commit(); if (s.posterPath) s._posterFor = s.posterId; });
+      await b.commit(); if (s.posterPath) s._posterFor = s.posterId;
+      if (old && isAdmin() && old.review !== "approved" && row.review === "approved") alertNew([{slug:s.slug, title:s.title, venue:s.venue, at:row.start_at}]).catch(e => console.warn("[Evently] new event alert:", e.message)); });
   }
   for (const slug of Object.keys(snap.subs)) if (!subSlugs.has(slug)) await run("withdraw", async () => { if (JSON.parse(snap.subs[slug]).poster_path) await db.doc("posters/" + slug).delete(); await db.doc("events/" + slug).delete(); });
 
@@ -429,6 +431,59 @@ C.tables = {
   admin: async (id, action) => (await bookingCall({action, booking:id})).error || ""
 };
 
+/* ---------- Emails and app notifications ---------- */
+const API = window.EVENTLY_API || "/api/messages";
+const PUSH_KEY = "evently-push";
+let apiState = null;
+const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(b => b.toString(16).padStart(2, "0")).join("");
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const pushSub = async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? r.pushManager.getSubscription() : null; };
+const saveSub = async sub => { const id = await sha(sub.endpoint), who = uid || "";
+  await db.doc("push_subs/" + id).set({endpoint:sub.endpoint, p256dh:b64u(sub.getKey("p256dh")), auth:b64u(sub.getKey("auth")), uid:uid || null, created_at:stamp()});
+  localStorage.setItem(PUSH_KEY, id + "|" + who); };
+async function sendMessage(o){
+  try { const r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + await auth.currentUser.getIdToken()}, body:JSON.stringify(o)}); return await r.json(); }
+  catch(e) { return {error:"We couldn't connect. Check the list below before you try again."}; }
+}
+C.messages = {
+  // {push: public key or "", email: true when the email service is connected}
+  status: async () => { if (apiState) return apiState; try { const r = await fetch(API); if (r.ok) return apiState = await r.json(); } catch(e) {} return {push:"", email:false}; },
+  send: sendMessage,
+  list: async () => { try { return (await docs(db.collection("messages").orderBy("created_at", "desc").limit(50))).map(m => Object.assign(m, {t:ms(m.created_at)})); } catch(e) { return null; } },
+  auto: async on => { const ref = db.doc("settings/messages"); if (on === undefined) { try { return ((await ref.get()).data() || {}).auto !== false; } catch(e) { return true; } } await ref.set({auto:on}); return on; }
+};
+// Tells people with notifications on about new events. The id is made from the events, so two admins can't send the same alert twice.
+async function alertNew(list){
+  const l = list.filter(e => new Date(e.at) > Date.now()); if (!l.length || !(await C.messages.status()).push) return;
+  const one = l[0], more = l.length - 1, cut = (s, n) => s.length > n ? s.slice(0, n - 1).trim() + "…" : s;
+  const r = await sendMessage({action:"send", kind:"push", auto:true, id:"new-" + (await sha(l.map(e => e.slug).sort().join())).slice(0, 40), link:more ? "#discover" : "#event-" + one.slug,
+    title:more ? `${l.length} new events on Evently` : cut("New: " + one.title, 80),
+    body:more ? cut(`${cut(one.title, 90)}, ${cut(l[1].title, 90)}${more > 1 ? ` and ${more - 1} more` : ""}`, 240) : cut(`${E.fDate(new Date(one.at))} at ${one.venue}`, 240)});
+  if (r.error) console.warn("[Evently] new event alert:", r.error);
+}
+/* This device's notifications */
+C.push = {
+  supported: () => C.on && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+  isOn: async () => { try { return C.push.supported() && Notification.permission === "granted" && !!localStorage.getItem(PUSH_KEY) && !!(await pushSub()); } catch(e) { return false; } },
+  // Returns "" when it worked, or what to tell the person.
+  enable: async () => {
+    if (!C.push.supported()) return "This browser doesn't support notifications.";
+    const ask = Notification.requestPermission();   // straight from the tap, or iPhones refuse to ask
+    const key = (await C.messages.status()).push;
+    if (await ask !== "granted") return "Notifications are blocked. Allow them for Evently in your phone or browser settings, then try again.";
+    if (!key) return "Notifications aren't available right now. Try again later.";
+    try {
+      const reg = await withTimeout(navigator.serviceWorker.ready, 10000); let sub = await reg.pushManager.getSubscription();
+      if (sub && b64u(sub.options.applicationServerKey) !== key) { await sub.unsubscribe(); sub = null; }
+      await saveSub(sub || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:fromB64u(key)})); return "";
+    } catch(e) { console.warn("[Evently] push:", e); return "Notifications didn't turn on. Check your connection and try again."; }
+  },
+  disable: async () => { try { const s = await pushSub(); if (s) { await db.doc("push_subs/" + await sha(s.endpoint)).delete().catch(() => {}); await s.unsubscribe(); } localStorage.removeItem(PUSH_KEY); return true; } catch(e) { return false; } },
+  // Keeps the saved entry right after signing in or out, or when the browser changes the device's address.
+  refresh: async () => { try { if (!await C.push.isOn()) return; const s = await pushSub(), was = localStorage.getItem(PUSH_KEY); if (was === await sha(s.endpoint) + "|" + (uid || "")) return; await saveSub(s); } catch(e) { console.warn("[Evently] push:", e.message); } }
+};
+
 /* ---------- Sign in, sign up, reset ---------- */
 const pwOK = pw => pw.length >= 8 && /[a-z]/i.test(pw) && /\d/.test(pw);
 const redirect = () => location.origin + location.pathname;
@@ -478,6 +533,7 @@ async function afterSignIn(user){
   uid = user.uid;
   try { await pullUser(); } catch(e) { console.warn("[Evently]", e); }
   E.invalidate(); takeSnap(); snap.follows = serverFollows.slice(); E.persist(); if (R()) R().header();
+  C.push.refresh();
   if (uid) C.sync(); // pushes follows saved before signing in
   setTimeout(partyNameModal, 600);
 }
@@ -536,7 +592,7 @@ C.init = async function(){
     C.on = true;
     if (local && (!usable(user) || user.uid !== local)) clearUser(local);   // left over from the time before Firebase
     if (usable(user)) { uid = user.uid; await withTimeout(pullUser(), 8000); }
-    loadTime = Date.now(); E.invalidate(); takeSnap(); if (uid) snap.follows = serverFollows.slice(); C.ready = true; E.persist();
+    loadTime = Date.now(); E.invalidate(); takeSnap(); if (uid) snap.follows = serverFollows.slice(); C.ready = true; E.persist(); C.push.refresh();
     if (uid) setTimeout(partyNameModal, 600);
   } catch(e) {
     console.warn("[Evently] Working offline from bundled listings:", e && e.message || e);

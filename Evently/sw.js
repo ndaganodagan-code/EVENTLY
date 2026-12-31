@@ -3,7 +3,7 @@
    Posters show from the saved copy and refresh in the background.
    Firebase requests are never touched. Add new script files to SHELL. */
 const SHELL_CACHE = "evently-shell-v1", IMG_CACHE = "evently-posters-v1", MAX_POSTERS = 150;
-const SHELL = ["./", "data.js", "core.js", "cloud.js", "pages1.js", "pages2.js", "tables.js", "app.js", "pages3.js",
+const SHELL = ["./", "data.js", "core.js", "cloud.js", "pages1.js", "pages2.js", "tables.js", "app.js", "messages.js", "pages3.js",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js",
   "manifest.webmanifest", "logo-icon.png", "logo-word-dark.png", "logo-word-white.png", "favicon.png", "icons/icon-192.png"];
 const EXTRA_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
@@ -63,4 +63,18 @@ self.addEventListener("message", e => {
       if (r.ok || r.type === "opaque") await c.put(u, r);
     } catch(x) {}
   })));
+});
+
+/* ---------- Notifications ---------- */
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch(x) {}
+  e.waitUntil(self.registration.showNotification(d.title || "Evently", {body:d.body || "", icon:"icons/icon-192.png", badge:"icons/badge-96.png", tag:d.tag || undefined, data:{link:d.link || ""}}));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const link = (e.notification.data || {}).link || "", url = new URL(/^#[\w-]+$/.test(link) ? "./" + link : "./", self.location).href;
+  e.waitUntil(self.clients.matchAll({type:"window"}).then(async list => {
+    const c = list[0]; if (!c) return self.clients.openWindow(url);
+    try { await c.focus(); await c.navigate(url); } catch(x) { return self.clients.openWindow(url); }
+  }));
 });
