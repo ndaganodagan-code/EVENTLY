@@ -208,6 +208,21 @@ service cloud.firestore {
       allow create: if runsEvent(request.resource.data.event_slug) && valid(request.resource.data);
       allow update: if runsEvent(resource.data.event_slug) && valid(request.resource.data) && !changed().hasAny(['event_slug','created_at','locked_at']);
     }
+    // ---------- Tickets ----------
+    match /ticket_types/{id} {
+      function valid(d) {
+        return d.keys().hasOnly(['event_slug','name','details','price','quantity','max_per_order','active','created_at'])
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 40 && text(d.details, 200) && d.price is int && d.price >= 500 && d.price <= 5000000
+          && d.quantity is int && d.quantity >= 1 && d.quantity <= 50000 && d.max_per_order is int && d.max_per_order >= 1 && d.max_per_order <= 10 && d.active is bool;
+      }
+      allow read: if resource.data.active == true || runsEvent(resource.data.event_slug);
+      allow create: if runsEvent(request.resource.data.event_slug) && valid(request.resource.data) && request.resource.data.created_at == request.time;
+      allow update: if runsEvent(resource.data.event_slug) && valid(request.resource.data) && !changed().hasAny(['event_slug','created_at']);
+    }
+    // Written only by api/tickets.js, after Nylon Pay confirms the money. ticket_stock and ticket_buyers have no rule, so nobody else can touch them.
+    match /ticket_orders/{id} { allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || runsEvent(resource.data.event_slug)); }
+    match /tickets/{code} { allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || runsEvent(resource.data.event_slug)); }
+
     // Written only by the server, which holds the payment keys. Nobody can mark a booking paid from the website.
     match /table_bookings/{id} {
       allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || runsEvent(resource.data.event_slug));

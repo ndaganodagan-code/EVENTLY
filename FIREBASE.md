@@ -22,6 +22,9 @@ Firebase project: `evently-uganda` (Firestore in `africa-south1`, Google and ema
 | `posters` | Posters organizers upload, shrunk to fit in the database |
 | `reports`, `audit_log` | Messages and reports, and a record of admin actions |
 | `event_tables`, `table_bookings` | Tables on offer, and bookings with their deposits |
+| `ticket_types` | Tickets an organizer sells for an event |
+| `ticket_orders`, `tickets` | One order per payment, and one ticket per person. The ticket's id is the code in its QR |
+| `ticket_stock`, `ticket_buyers` | How many are sold or held, and limits on payment attempts. Only the server reads these |
 
 ## Adding or changing listings
 
@@ -50,6 +53,26 @@ New events send one notification when an admin approves them, or when an admin's
 Vercel environment variables (project `evently-uganda`): `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for notifications, `RESEND_API_KEY` for email, and optionally
 `EMAIL_FROM`. Don't change the VAPID keys: every device would have to turn notifications on again, and old unsubscribe links would stop working.
 
+## Tickets
+
+`api/tickets.js` runs on Vercel, so the free Spark plan is enough. A buyer picks tickets and approves a Nylon Pay request on their phone. When Nylon Pay
+confirms the money, one step marks the order paid and makes a ticket per person, each with its own code. The buyer gets one email with a PDF per ticket, and
+sees the QR codes in My Events. Organizers sell and check tickets under **For organizers > Tickets**, admins under **Admin > Tickets**. A code lets one person in once.
+
+Evently receives all the money. Refunds and organizer payouts are sent by hand from Nylon Pay.
+
+### Switching on
+
+1. Publish `firestore.rules` (see below).
+2. In Vercel (project `evently-uganda`, production) add:
+   - `NYLONPAY_API_KEY` and `NYLONPAY_API_SECRET`
+   - `FIREBASE_SERVICE_ACCOUNT`: the whole file from Firebase console > Project settings > Service accounts > Generate new private key. It gives full access to the database, so never put it in this repository
+3. In Nylon Pay, set the webhook address to `https://eventlyug.online/api/tickets`.
+4. Redeploy. Admins can now buy test tickets with sandbox keys. Nobody else sees them.
+5. To sell for real: replace the two Nylon Pay keys with live ones, add `TICKETS_LIVE` = `1`, and redeploy.
+
+Resend's free plan sends 100 emails a day, one per order. If an email fails, the tickets are still in My Events and "Email again" sends them.
+
 ## Publishing changes
 
     npx firebase-tools deploy --only firestore
@@ -65,5 +88,7 @@ Vercel environment variables (project `evently-uganda`): `VAPID_PUBLIC_KEY` and 
 ## Testing
 
 `npx firebase-tools emulators:exec --only firestore "node --test api/_lib/messages.test.js"`
+
+`npx firebase-tools emulators:exec --only firestore "node --test api/_lib/tickets.test.js"`
 
 `npx firebase-tools emulators:exec --only firestore "npm test --prefix functions"`

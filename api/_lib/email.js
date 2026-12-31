@@ -33,4 +33,4 @@ async function sendEmails(id, m, people){
   }
   return {sent, failed:people.length - sent, error};
 }
-module.exports = {build, sendEmails, optOutId, esc};
+module.exports = {build, sendEmails, optOutId, esc, SITE, FROM, REPLY};

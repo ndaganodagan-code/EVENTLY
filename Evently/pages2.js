@@ -71,7 +71,7 @@ R.deals = function(app){
   const free=E.events().filter(e=>E.isActive(e)&&e.isFree).sort((a,b)=>a.startD-b.startD);
   const kinds=["Free event","Discounted offer","Giveaway","Early promotion","Last-minute deal"];
   const act=ds.filter(d=>!d.expired && (!R.dealsKind||d.kind===R.dealsKind)), exp=ds.filter(d=>d.expired);
-  app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">Evently Deals</span><h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Deals, offers and free nights</h1><p class="muted">Promotions organizers have announced. Evently doesn't sell tickets, so every offer links to the organizer's official page. Expired offers are marked automatically.</p></div>
+  app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">Evently Deals</span><h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Deals, offers and free nights</h1><p class="muted">Promotions organizers have announced. Each offer links to the organizer's official page. Expired offers are marked automatically.</p></div>
     <div style="margin:18px 0 22px">${E.fold("deals","Filter offers",R.dealsKind?1:0,`<div class="chips"><button class="chip" data-dk="" aria-pressed="${!R.dealsKind}">All offers</button>${kinds.map(k=>`<button class="chip" data-dk="${k}" aria-pressed="${R.dealsKind===k}">${k}s</button>`).join("")}</div>`)}</div>
     <div class="grid big">${act.map(R.dealCard).join("")||E.empty("No offers of this kind right now","Check back soon or browse free events below.")}</div>
     <section class="section"><div class="sec-head"><div><span class="eyebrow">No cover charge</span><h2>Free events (${free.length})</h2></div><a class="link" href="#free-events-in-uganda">See all free events</a></div><div class="rail">${free.slice(0,12).map(e=>E.card(e,{src:"deals"})).join("")}</div></section>
@@ -157,13 +157,14 @@ R.myEvents = function(app){
   const rmBtn=s=>`<button class="btn btn-ghost btn-sm" data-save="${s}" aria-pressed="true">Remove</button><button class="btn btn-ghost btn-sm" data-remind="${s}">Remind me</button>`;
   app.innerHTML=`<div class="wrap"><div class="page-head"><span class="eyebrow">My Events</span><h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Hi ${esc(u.name)}, here's your line-up</h1></div>
     <div class="stats" style="margin:18px 0"><div class="stat"><b>${upS.length}</b><span>Saved upcoming</span></div><div class="stat"><b>${going.length}</b><span>Attending</span></div><div class="stat"><b>${intd.length}</b><span>Interested</span></div><div class="stat"><b>${(S.notifs[u.id]||[]).filter(n=>!n.read).length}</b><span>Unread updates</span></div></div>
+    <div id="myTickets"></div>
     <div id="myTables"></div>
     <section class="section"><div class="sec-head"><div><h2>Attending</h2></div></div>${going.length?`<div class="list">${going.map(e=>E.row(e,`<button class="btn btn-ghost btn-sm" data-unattend="${e.slug}">Cancel attendance</button>`)).join("")}</div>`:`<p class="muted">You haven't marked any events as attending.</p>`}</section>
     <section class="section"><div class="sec-head"><div><h2>Interested</h2></div></div>${intd.length?`<div class="list">${intd.map(e=>E.row(e,`<button class="btn btn-ghost btn-sm" data-unattend="${e.slug}">Remove</button>`)).join("")}</div>`:`<p class="muted">Nothing here yet.</p>`}</section>
     <section class="section"><div class="sec-head"><div><h2>Saved events</h2></div><div style="display:flex;gap:8px;align-items:center"><label for="mSort" class="small muted">Sort</label><select class="input" id="mSort" style="width:auto;height:36px"><option value="date">By date</option><option value="name">By name</option></select></div></div>
       ${upS.length?`<div class="list">${upS.map(e=>E.row(e,rmBtn(e.slug))).join("")}</div>`:E.empty("No saved events","Tap the heart on any event to save it here.",`<a class="btn btn-primary" href="#discover">Find events</a>`)}</section>
     ${pastS.length?`<section class="section"><div class="sec-head"><div><h2>Past saved events</h2></div></div><div class="list">${pastS.map(e=>E.row(e,rmBtn(e.slug).split("<button class=\"btn btn-ghost btn-sm\" data-remind")[0])).join("")}</div></section>`:""}</div>`;
-  R.myTables($("#myTables"));
+  R.myTickets($("#myTickets")); R.myTables($("#myTables"));
   $("#mSort").value=R.mySort; $("#mSort").onchange=e=>{R.mySort=e.target.value;R.myEvents(app);};
   app.onclick=e=>{ const ua=e.target.closest("[data-unattend]"); if(ua){ delete (S.attend[u.id]||{})[ua.dataset.unattend]; E.persist(); E.toast("Updated"); R.myEvents(app); }
     const rm=e.target.closest("[data-remind]"); if(rm){ const ev=E.bySlug(rm.dataset.remind); remindModal(ev); } };
